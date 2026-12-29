@@ -60,11 +60,11 @@ export function AppShell({ children }: AppShellProps) {
   ];
 
   return (
-    <div className="cfa-backdrop relative flex min-h-dvh w-full flex-col bg-[#F6F6F4] text-[#1A1D21] transition-colors dark:bg-[#0F1115] dark:text-[#E6E8EC]">
+    <div className="cfa-backdrop relative flex min-h-dvh w-full flex-col bg-[#F6F6F4] text-[#1A1D21] transition-colors dark:bg-[#0C0E11] dark:text-[#ECEEF2]">
       {/* Interactive 3D Radar background layer */}
       <div className="radar-backdrop" aria-hidden="true">
         <RadarBg
-          color={isDark ? '#2E4356' : '#111827'}
+          color={isDark ? '#7A94A8' : '#111827'}
           backgroundColor="transparent"
           mode="sweep"
           speed={0.48}
@@ -74,11 +74,11 @@ export function AppShell({ children }: AppShellProps) {
           spokeCount={12}
           ticks={true}
           targets={5}
-          clutter={isDark ? 0.22 : 0.18}
-          glow={isDark ? 0.5 : 0.44}
-          brightness={isDark ? 1.06 : 1.2}
-          gridOpacity={isDark ? 1.35 : 1.32}
-          lineWidth={1.2}
+          clutter={isDark ? 0.18 : 0.18}
+          glow={isDark ? 0.42 : 0.44}
+          brightness={isDark ? 1.12 : 1.2}
+          gridOpacity={isDark ? 1.18 : 1.32}
+          lineWidth={isDark ? 1.1 : 1.2}
           tilt={56}
           centerX={0.5}
           centerY={0.56}
@@ -87,7 +87,7 @@ export function AppShell({ children }: AppShellProps) {
           intro={true}
           grain={0.02}
           fade={0.34}
-          opacity={isDark ? 0.72 : 0.7}
+          opacity={isDark ? 0.56 : 0.7}
           lightMode={!isDark}
         />
       </div>
@@ -95,19 +95,19 @@ export function AppShell({ children }: AppShellProps) {
       {/* Desktop / Laptop glassmorphic top navbar */}
       <nav
         aria-label="Primary navigation"
-        className="no-print sticky top-0 z-40 hidden border-b border-[#E5E5E0]/75 bg-[#F6F6F4]/60 backdrop-blur-md transition-colors dark:border-white/8 dark:bg-[#0F1115]/58 md:block"
+        className="no-print sticky top-0 z-40 hidden border-b border-[#E5E5E0]/70 bg-[#F6F6F4]/42 backdrop-blur-[3px] transition-colors dark:border-white/[0.07] dark:bg-[#0C0E11]/55 md:block"
       >
         <div className="mx-auto flex h-[68px] max-w-[1220px] items-center justify-between gap-3 px-6">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs transition group-hover:bg-[#2F353D] dark:bg-[#E6E8EC] dark:text-[#0F1115] dark:group-hover:bg-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs transition group-hover:bg-[#2F353D] dark:border dark:border-white/12 dark:bg-[#1C2027] dark:text-[#ECEEF2] dark:group-hover:bg-[#252A33]">
               <ShieldPlus className="h-5 w-5 stroke-[2.2]" />
             </div>
             <div className="leading-tight">
-              <span className="block text-sm font-extrabold tracking-tight text-[#1A1D21] dark:text-[#E6E8EC]">
+              <span className="block text-sm font-extrabold tracking-tight text-[#1A1D21] dark:text-[#ECEEF2]">
                 CyberFirstAid
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#5C636E] dark:text-[#969DA8]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#4F7A68] dark:bg-[#7AA896]" />
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#5C636E] dark:text-[#9CA3AF]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#4F7A68] dark:bg-[#6FA695]" />
                 {t.helplineReady}
               </span>
             </div>
@@ -214,7 +214,7 @@ export function AppShell({ children }: AppShellProps) {
         aria-label="Mobile navigation"
         className="no-print fixed right-3 bottom-3 left-3 z-40 mx-auto max-w-[420px] md:hidden"
       >
-        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-[#E5E5E0]/80 bg-white/65 p-1.5 shadow-lg shadow-black/8 backdrop-blur-md dark:border-white/10 dark:bg-[#171A20]/65 dark:shadow-black/40">
+        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-[#E5E5E0]/75 bg-white/44 p-1.5 shadow-lg shadow-black/8 backdrop-blur-[3px] dark:border-white/[0.08] dark:bg-[#15181D]/62 dark:shadow-black/50">
           {mobileTabs.map(({ to, label, icon: Icon, end, badge }) => (
             <NavLink
               key={to}
@@ -240,7 +240,7 @@ export function AppShell({ children }: AppShellProps) {
       </nav>
 
       {/* Desktop footer */}
-      <footer className="no-print relative z-10 mt-auto hidden border-t border-[#E5E5E0]/75 bg-[#F6F6F4]/58 backdrop-blur-md dark:border-white/8 dark:bg-[#0F1115]/58 md:block">
+      <footer className="no-print relative z-10 mt-auto hidden border-t border-[#E5E5E0]/70 bg-[#F6F6F4]/40 backdrop-blur-[3px] dark:border-white/[0.07] dark:bg-[#0C0E11]/55 md:block">
         <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-[#5C636E] dark:text-[#969DA8]">
           <p className="font-medium">
             CyberFirstAid · {t.tagline}. Free 24×7 India Helpline:{' '}
