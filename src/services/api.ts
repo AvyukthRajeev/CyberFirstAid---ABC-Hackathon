@@ -115,6 +115,37 @@ export async function runScamXRay(
   };
 }
 
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export async function sendChatMessage(messages: ChatMessage[]): Promise<string> {
+  const safeMessages = messages.slice(-10).map((msg) => ({
+    role: msg.role,
+    content: msg.role === 'user' ? maskSensitiveData(msg.content.trim().slice(0, 1500)) : msg.content,
+  }));
+
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: safeMessages }),
+  });
+
+  let data: { reply?: string; error?: string } | null = null;
+  try {
+    data = (await res.json()) as { reply?: string; error?: string };
+  } catch {
+    // Ignore JSON parse error
+  }
+
+  if (!res.ok || !data?.reply) {
+    throw new Error(data?.error || 'Could not reach the assistant right now.');
+  }
+
+  return data.reply;
+}
+
 export async function submitGoldenHourCaseDraft(
   evidence: GoldenHourEvidence
 ): Promise<{ referenceId: string; mode: 'local-draft' }> {
