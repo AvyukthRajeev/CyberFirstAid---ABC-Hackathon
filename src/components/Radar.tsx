@@ -308,7 +308,7 @@ void main() {
     float peak = max(total.r, max(total.g, total.b));
     vec3 hue = total / max(peak, 0.0001);
     float tone = dot(hue, vec3(0.2126, 0.7152, 0.0722));
-    float depth = mix(0.36, 0.09, smoothstep(0.06, 0.7, peak));
+    float depth = mix(0.88, 0.48, smoothstep(0.06, 0.7, peak));
     vec3 ink = pow(clamp(hue * min(1.0, depth / max(tone, 0.001)), 0.0, 1.0), vec3(1.0 / 2.2));
     float alpha = clamp((1.0 - exp(-peak * 2.6)) * (1.0 + grain), 0.0, 1.0) * mask;
     color = vec4(ink * alpha, alpha);
