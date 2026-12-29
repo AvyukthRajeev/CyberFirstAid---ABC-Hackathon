@@ -307,6 +307,15 @@ export function SupportChatWidget() {
   }, [lang]);
 
   useEffect(() => {
+    if (!open || window.innerWidth >= 768) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
+  useEffect(() => {
     if (open) {
       endRef.current?.scrollIntoView({ behavior: 'smooth' });
       window.setTimeout(() => inputRef.current?.focus(), 180);
@@ -383,10 +392,10 @@ export function SupportChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="mb-3 flex h-[min(540px,calc(100dvh-8.5rem))] max-h-[min(540px,calc(100dvh-8.5rem))] w-[min(370px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E5E5E0] bg-white/95 shadow-2xl shadow-black/15 backdrop-blur-xl pointer-events-auto dark:border-white/[0.1] dark:bg-[#15181D]/96 dark:shadow-black/65"
+            className="fixed inset-0 z-[60] m-0 flex h-dvh w-screen max-h-none max-w-none flex-col overflow-hidden rounded-none border-0 bg-white/98 shadow-none backdrop-blur-xl pointer-events-auto dark:bg-[#15181D]/98 md:static md:mb-3 md:h-[min(540px,calc(100dvh-8.5rem))] md:max-h-[min(540px,calc(100dvh-8.5rem))] md:w-[min(370px,calc(100vw-2rem))] md:rounded-3xl md:border md:border-[#E5E5E0] md:bg-white/95 md:shadow-2xl md:shadow-black/15 md:dark:border-white/[0.1] md:dark:bg-[#15181D]/96 md:dark:shadow-black/65"
           >
             {/* Header */}
-            <div className="flex shrink-0 flex-col gap-2 border-b border-[#E5E5E0] bg-[#F6F6F4]/90 px-4 py-3 dark:border-white/[0.08] dark:bg-[#1C2027]/92">
+            <div className="flex shrink-0 flex-col gap-2 border-b border-[#E5E5E0] bg-[#F6F6F4]/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 dark:border-white/[0.08] dark:bg-[#1C2027]/95 md:bg-[#F6F6F4]/90 md:py-3 md:dark:bg-[#1C2027]/92">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs dark:border dark:border-white/12 dark:bg-[#222730] dark:text-[#ECEEF2]">
@@ -528,7 +537,7 @@ export function SupportChatWidget() {
             {/* Input bar */}
             <form
               onSubmit={handleSubmit}
-              className="relative z-10 flex shrink-0 items-center gap-2 border-t border-[#E5E5E0] bg-white px-3 py-2.5 pointer-events-auto dark:border-white/8 dark:bg-[#12151B]"
+              className="relative z-10 flex shrink-0 items-center gap-2 border-t border-[#E5E5E0] bg-white px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] pointer-events-auto dark:border-white/8 dark:bg-[#12151B] md:py-2.5"
             >
               <input
                 ref={inputRef}
@@ -566,7 +575,10 @@ export function SupportChatWidget() {
         aria-expanded={open}
         aria-label={open ? 'Close Calm Support AI' : 'Open Calm Support AI'}
         title={open ? 'Close assistant' : 'Ask CyberFirstAid assistant'}
-        className="group flex h-14 w-14 items-center justify-center rounded-full border border-black/10 bg-[#1A1D21] text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#2F353D] active:scale-95 dark:border-white/14 dark:bg-[#1C2027] dark:text-[#ECEEF2] dark:shadow-black/60 dark:hover:bg-[#252A33]"
+        className={[
+          'group h-14 w-14 items-center justify-center rounded-full border border-black/10 bg-[#1A1D21] text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#2F353D] active:scale-95 dark:border-white/14 dark:bg-[#1C2027] dark:text-[#ECEEF2] dark:shadow-black/60 dark:hover:bg-[#252A33]',
+          open ? 'hidden md:flex' : 'flex',
+        ].join(' ')}
       >
         {open ? <X className="h-6 w-6" /> : <Bot className="h-7 w-7 transition group-hover:scale-105" />}
       </button>
