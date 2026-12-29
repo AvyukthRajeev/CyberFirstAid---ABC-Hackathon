@@ -757,7 +757,7 @@ export default function GoldenHour() {
                           className={[
                             'text-xs font-bold',
                             checked
-                              ? 'text-teal-900 line-through decoration-teal-600/50 dark:text-teal-300'
+                              ? 'text-teal-900 line-through decoration-teal-700 decoration-2 dark:text-teal-200 dark:decoration-teal-200'
                               : 'text-slate-900 dark:text-white',
                           ].join(' ')}
                         >
@@ -1531,7 +1531,7 @@ export default function GoldenHour() {
                           className={[
                             'text-xs font-bold',
                             checked
-                              ? 'text-teal-900 line-through decoration-teal-600/50 dark:text-teal-300'
+                              ? 'text-teal-900 line-through decoration-teal-700 decoration-2 dark:text-teal-200 dark:decoration-teal-200'
                               : 'text-slate-900 dark:text-white',
                           ].join(' ')}
                         >
