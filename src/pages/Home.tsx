@@ -142,7 +142,7 @@ export default function Home() {
 
           {/* Desktop brand eyebrow + large hero heading */}
           <div className="hidden md:block">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5E0] bg-white/80 px-3 py-1 text-xs font-semibold text-[#5C636E] shadow-xs backdrop-blur-sm dark:border-white/10 dark:bg-white/5 dark:text-[#969DA8]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5E0]/80 bg-white/58 px-3 py-1 text-xs font-semibold text-[#5C636E] shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-[#969DA8]">
               <Lock className="h-3 w-3 text-[#4F7A68] dark:text-[#7AA896]" />
               <span>Free · Private tools · 24×7 India</span>
             </span>
@@ -155,7 +155,7 @@ export default function Home() {
             {t.tagline}
           </p>
 
-          <p className="mt-3 rounded-2xl border border-[#E5E5E0] bg-white/82 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#5C636E] shadow-xs backdrop-blur-sm dark:border-white/8 dark:bg-[#171A20]/82 dark:text-[#969DA8]">
+          <p className="mt-3 rounded-2xl border border-[#E5E5E0]/80 bg-white/58 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#5C636E] shadow-xs backdrop-blur-md dark:border-white/8 dark:bg-[#171A20]/56 dark:text-[#969DA8]">
             Official help is always 1930 and cybercrime.gov.in. We help you report faster, save
             proof, and lock down your accounts.
           </p>
@@ -188,7 +188,7 @@ export default function Home() {
 
             <Link
               to="/blast-radius"
-              className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border border-[#E5E5E0] bg-white/85 px-5 text-sm font-bold text-[#1A1D21] shadow-xs backdrop-blur-sm transition hover:border-[#CBCBC4] hover:bg-white active:scale-[0.98] dark:border-white/10 dark:bg-[#171A20]/82 dark:text-[#E6E8EC] dark:hover:bg-[#1F232B]"
+              className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border border-[#E5E5E0]/80 bg-white/60 px-5 text-sm font-bold text-[#1A1D21] shadow-xs backdrop-blur-md transition hover:border-[#CBCBC4] hover:bg-white/80 active:scale-[0.98] dark:border-white/10 dark:bg-[#171A20]/56 dark:text-[#E6E8EC] dark:hover:bg-[#1F232B]/72"
             >
               <Radar className="h-4 w-4 text-[#5C636E] dark:text-[#969DA8]" />
               <span>{t.blastLink}</span>
@@ -206,7 +206,7 @@ export default function Home() {
           {/* Card 1: Largest primary urgency card */}
           <Link
             to="/golden-hour"
-            className="group mb-3.5 flex min-h-[112px] items-center gap-4 rounded-3xl border border-[#D9B8B5] bg-white/90 p-5 shadow-xs backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#B98580] hover:bg-white hover:shadow-md dark:border-[#9E3E39]/40 dark:bg-[#171A20]/88 dark:hover:border-[#C26A64]/60 dark:hover:bg-[#1D2027] sm:min-h-[126px] sm:p-6 active:scale-[0.98]"
+            className="group mb-3.5 flex min-h-[112px] items-center gap-4 rounded-3xl border border-[#D9B8B5]/85 bg-white/66 p-5 shadow-xs backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#B98580] hover:bg-white/82 hover:shadow-md dark:border-[#9E3E39]/40 dark:bg-[#171A20]/62 dark:hover:border-[#C26A64]/60 dark:hover:bg-[#1D2027]/78 sm:min-h-[126px] sm:p-6 active:scale-[0.98]"
           >
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#F4E6E5] text-[#8E3631] transition group-hover:bg-[#9E3E39] group-hover:text-white dark:bg-[#9E3E39]/22 dark:text-[#D48A85]">
               <Clock className="h-8 w-8 stroke-[2.2]" />
@@ -240,7 +240,7 @@ export default function Home() {
                   key={card.to}
                   to={card.to}
                   className={[
-                    'group flex min-h-[84px] items-center gap-4 rounded-2xl border bg-white/88 p-4 shadow-xs backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-md dark:bg-[#171A20]/85 dark:hover:bg-[#1D2027] sm:min-h-[146px] sm:flex-col sm:items-start sm:justify-between sm:p-4 active:scale-[0.98]',
+                    'group flex min-h-[84px] items-center gap-4 rounded-2xl border bg-white/60 p-4 shadow-xs backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white/78 hover:shadow-md dark:bg-[#171A20]/56 dark:hover:bg-[#1D2027]/74 sm:min-h-[146px] sm:flex-col sm:items-start sm:justify-between sm:p-4 active:scale-[0.98]',
                     isAmber
                       ? 'border-[#E5E5E0] hover:border-[#CBB692] dark:border-white/8 dark:hover:border-[#C8A26A]/45'
                       : 'border-[#E5E5E0] hover:border-[#C8C8C1] dark:border-white/8 dark:hover:border-white/20',
@@ -318,7 +318,7 @@ export default function Home() {
         {REASSURANCE_ITEMS.map(({ icon: Icon, title, detail }) => (
           <div
             key={title}
-            className="flex items-start gap-3.5 rounded-2xl border border-[#E5E5E0] bg-white/85 p-4 shadow-xs backdrop-blur-md dark:border-white/8 dark:bg-[#171A20]/82"
+            className="flex items-start gap-3.5 rounded-2xl border border-[#E5E5E0]/80 bg-white/58 p-4 shadow-xs backdrop-blur-md dark:border-white/8 dark:bg-[#171A20]/55"
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEEEEA] text-[#2F353D] dark:bg-white/8 dark:text-[#C8D0DB]">
               <Icon className="h-5 w-5" />

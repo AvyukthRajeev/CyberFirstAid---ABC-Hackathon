@@ -64,7 +64,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Interactive 3D Radar background layer */}
       <div className="radar-backdrop" aria-hidden="true">
         <RadarBg
-          color={isDark ? '#3B5266' : '#1F2937'}
+          color={isDark ? '#2E4356' : '#111827'}
           backgroundColor="transparent"
           mode="sweep"
           speed={0.48}
@@ -75,10 +75,10 @@ export function AppShell({ children }: AppShellProps) {
           ticks={true}
           targets={5}
           clutter={isDark ? 0.22 : 0.18}
-          glow={isDark ? 0.48 : 0.42}
-          brightness={isDark ? 1.0 : 1.15}
-          gridOpacity={isDark ? 1.25 : 1.2}
-          lineWidth={1.15}
+          glow={isDark ? 0.5 : 0.44}
+          brightness={isDark ? 1.06 : 1.2}
+          gridOpacity={isDark ? 1.35 : 1.32}
+          lineWidth={1.2}
           tilt={56}
           centerX={0.5}
           centerY={0.56}
@@ -87,7 +87,7 @@ export function AppShell({ children }: AppShellProps) {
           intro={true}
           grain={0.02}
           fade={0.34}
-          opacity={isDark ? 0.65 : 0.62}
+          opacity={isDark ? 0.72 : 0.7}
           lightMode={!isDark}
         />
       </div>
@@ -95,7 +95,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Desktop / Laptop glassmorphic top navbar */}
       <nav
         aria-label="Primary navigation"
-        className="no-print sticky top-0 z-40 hidden border-b border-[#E5E5E0]/90 bg-[#F6F6F4]/80 backdrop-blur-xl transition-colors dark:border-white/8 dark:bg-[#0F1115]/78 md:block"
+        className="no-print sticky top-0 z-40 hidden border-b border-[#E5E5E0]/75 bg-[#F6F6F4]/60 backdrop-blur-md transition-colors dark:border-white/8 dark:bg-[#0F1115]/58 md:block"
       >
         <div className="mx-auto flex h-[68px] max-w-[1220px] items-center justify-between gap-3 px-6">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
@@ -113,7 +113,7 @@ export function AppShell({ children }: AppShellProps) {
             </div>
           </Link>
 
-          <div className="flex items-center gap-1 rounded-2xl border border-[#E5E5E0] bg-white/70 p-1 backdrop-blur-sm dark:border-white/8 dark:bg-white/5">
+          <div className="flex items-center gap-1 rounded-2xl border border-[#E5E5E0]/80 bg-white/52 p-1 backdrop-blur-sm dark:border-white/8 dark:bg-white/4">
             {navItems.map((item) => {
               const isManualActive = item.matchPath
                 ? location.pathname === item.matchPath
@@ -151,7 +151,7 @@ export function AppShell({ children }: AppShellProps) {
             <div
               role="group"
               aria-label="Language"
-              className="hidden items-center rounded-xl border border-[#E5E5E0] bg-white/70 p-0.5 lg:flex dark:border-white/8 dark:bg-white/5"
+              className="hidden items-center rounded-xl border border-[#E5E5E0]/80 bg-white/52 p-0.5 lg:flex dark:border-white/8 dark:bg-white/4"
             >
               {LANG_OPTIONS.map((opt) => (
                 <button
@@ -177,7 +177,7 @@ export function AppShell({ children }: AppShellProps) {
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Light mode' : 'Dark mode'}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5E5E0] bg-white/80 text-[#1A1D21] shadow-xs transition hover:bg-white dark:border-white/8 dark:bg-white/5 dark:text-[#C8D0DB] dark:hover:bg-white/10"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5E5E0]/80 bg-white/58 text-[#1A1D21] shadow-xs transition hover:bg-white/85 dark:border-white/8 dark:bg-white/5 dark:text-[#C8D0DB] dark:hover:bg-white/10"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -214,7 +214,7 @@ export function AppShell({ children }: AppShellProps) {
         aria-label="Mobile navigation"
         className="no-print fixed right-3 bottom-3 left-3 z-40 mx-auto max-w-[420px] md:hidden"
       >
-        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-[#E5E5E0]/90 bg-white/88 p-1.5 shadow-lg shadow-black/8 backdrop-blur-xl dark:border-white/10 dark:bg-[#171A20]/90 dark:shadow-black/40">
+        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-[#E5E5E0]/80 bg-white/65 p-1.5 shadow-lg shadow-black/8 backdrop-blur-md dark:border-white/10 dark:bg-[#171A20]/65 dark:shadow-black/40">
           {mobileTabs.map(({ to, label, icon: Icon, end, badge }) => (
             <NavLink
               key={to}
@@ -240,7 +240,7 @@ export function AppShell({ children }: AppShellProps) {
       </nav>
 
       {/* Desktop footer */}
-      <footer className="no-print relative z-10 mt-auto hidden border-t border-[#E5E5E0]/90 bg-[#F6F6F4]/78 backdrop-blur-md dark:border-white/8 dark:bg-[#0F1115]/80 md:block">
+      <footer className="no-print relative z-10 mt-auto hidden border-t border-[#E5E5E0]/75 bg-[#F6F6F4]/58 backdrop-blur-md dark:border-white/8 dark:bg-[#0F1115]/58 md:block">
         <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-[#5C636E] dark:text-[#969DA8]">
           <p className="font-medium">
             CyberFirstAid · {t.tagline}. Free 24×7 India Helpline:{' '}
