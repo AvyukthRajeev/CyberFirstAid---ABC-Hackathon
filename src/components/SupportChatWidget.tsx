@@ -150,10 +150,10 @@ export function SupportChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="mb-3 flex h-[min(520px,calc(100dvh-10rem))] w-[min(365px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/20 dark:border-white/15 dark:bg-[#111827] dark:shadow-black/60"
+            className="mb-3 flex max-h-[min(520px,calc(100dvh-8.5rem))] h-[min(520px,calc(100dvh-8.5rem))] w-[min(365px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/20 pointer-events-auto dark:border-white/15 dark:bg-[#111827] dark:shadow-black/60"
           >
             {/* Header */}
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-gradient-to-r from-sky-50 via-white to-teal-50/70 px-4 py-3 dark:border-white/10 dark:from-sky-950/50 dark:via-[#111827] dark:to-teal-950/40">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-gradient-to-r from-sky-50 via-white to-teal-50/70 px-4 py-3 dark:border-white/10 dark:from-sky-950/50 dark:via-[#111827] dark:to-teal-950/40">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs dark:bg-teal-600">
                   <HeartHandshake className="h-5 w-5" />
@@ -191,7 +191,7 @@ export function SupportChatWidget() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 space-y-3 overflow-y-auto px-3.5 py-3.5">
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3.5 py-3.5">
               {messages.map((msg) => {
                 const isUser = msg.role === 'user';
                 return (
@@ -252,7 +252,7 @@ export function SupportChatWidget() {
             </div>
 
             {/* Soft safety note + urgent shortcut */}
-            <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-3.5 py-1.5 text-[10.5px] text-slate-500 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-3.5 py-1.5 text-[10.5px] text-slate-500 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400">
               <span className="inline-flex items-center gap-1 truncate">
                 <ShieldCheck className="h-3 w-3 shrink-0 text-teal-600 dark:text-teal-400" />
                 Never share OTP, PIN, or passwords
@@ -269,22 +269,29 @@ export function SupportChatWidget() {
             {/* Input bar */}
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-2 border-t border-slate-200/80 bg-white px-3 py-2.5 dark:border-white/10 dark:bg-[#0B0F17]"
+              className="relative z-10 flex shrink-0 items-center gap-2 border-t border-slate-200/80 bg-white px-3 py-2.5 pointer-events-auto dark:border-white/10 dark:bg-[#0B0F17]"
             >
               <input
                 ref={inputRef}
                 type="text"
+                name="chat-question"
+                autoComplete="off"
+                inputMode="text"
+                readOnly={false}
+                disabled={false}
+                aria-label="Type your question"
                 maxLength={MAX_INPUT_LEN}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                onClick={(e) => e.currentTarget.focus()}
                 placeholder="Ask any doubt softly…"
-                className="min-h-[42px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:border-teal-400"
+                className="min-h-[44px] min-w-0 flex-1 appearance-none rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 caret-teal-700 placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none dark:border-white/20 dark:bg-white/10 dark:text-white dark:caret-teal-300 dark:placeholder:text-slate-400 dark:focus:border-teal-400"
               />
               <button
                 type="submit"
                 disabled={isSending || !input.trim()}
                 aria-label="Send message"
-                className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-45 active:scale-95 dark:bg-teal-600 dark:hover:bg-teal-500"
+                className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-45 active:scale-95 dark:bg-teal-600 dark:hover:bg-teal-500"
               >
                 <Send className="h-4 w-4" />
               </button>

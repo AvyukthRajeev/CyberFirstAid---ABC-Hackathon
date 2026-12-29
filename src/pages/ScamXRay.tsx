@@ -483,7 +483,16 @@ export default function ScamXRay() {
               </div>
 
               <p className="mt-3 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                AI can make mistakes. Verify using official numbers.
+                No money lost yet? Report suspicious calls/SMS on{' '}
+                <a
+                  href="https://sancharsaathi.gov.in/sfc/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-slate-800 underline underline-offset-2 hover:text-slate-950 dark:text-sky-300"
+                >
+                  Chakshu (sancharsaathi.gov.in)
+                </a>
+                . AI can make mistakes. Verify using official numbers.
               </p>
             </section>
           )}
