@@ -86,15 +86,15 @@ export default function Home() {
           {/* Mobile top brand + theme/lang controls */}
           <div className="flex items-center justify-between gap-2 md:hidden">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-sm dark:bg-red-600">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1A1D21] text-white shadow-sm dark:bg-[#E6E8EC] dark:text-[#0F1115]">
                 <ShieldPlus className="h-6 w-6 stroke-[2.2]" />
               </div>
               <div>
-                <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                <h1 className="text-xl font-extrabold tracking-tight text-[#1A1D21] dark:text-[#E6E8EC]">
                   CyberFirstAid
                 </h1>
-                <div className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
+                <div className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5C636E] dark:text-[#969DA8]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#4F7A68] dark:bg-[#7AA896]" />
                   <span>{t.helplineReady}</span>
                 </div>
               </div>
@@ -131,20 +131,20 @@ export default function Home() {
 
           {/* Desktop brand eyebrow + large hero heading */}
           <div className="hidden md:block">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 shadow-xs dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-              <Lock className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5E0] bg-white/80 px-3 py-1 text-xs font-semibold text-[#5C636E] shadow-xs backdrop-blur-sm dark:border-white/10 dark:bg-white/5 dark:text-[#969DA8]">
+              <Lock className="h-3 w-3 text-[#4F7A68] dark:text-[#7AA896]" />
               <span>Free · Private tools · 24×7 India</span>
             </span>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white lg:text-[46px] lg:leading-[1.06]">
+            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#1A1D21] dark:text-[#E6E8EC] lg:text-[46px] lg:leading-[1.06]">
               CyberFirstAid
             </h1>
           </div>
 
-          <p className="mt-4 text-[16px] leading-relaxed text-slate-600 dark:text-slate-300 md:text-lg">
+          <p className="mt-4 text-[16px] leading-relaxed text-[#5C636E] dark:text-[#969DA8] md:text-lg">
             {t.tagline}
           </p>
 
-          <p className="mt-3 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-600 shadow-xs dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+          <p className="mt-3 rounded-2xl border border-[#E5E5E0] bg-white/82 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#5C636E] shadow-xs backdrop-blur-sm dark:border-white/8 dark:bg-[#171A20]/82 dark:text-[#969DA8]">
             Official help is always 1930 and cybercrime.gov.in. We help you report faster, save
             proof, and lock down your accounts.
           </p>
@@ -178,7 +178,7 @@ export default function Home() {
           <div className="mt-7 hidden flex-col items-start gap-3 sm:flex sm:flex-row sm:items-center lg:flex-col lg:items-stretch xl:flex-row xl:items-center">
             <a
               href="tel:1930"
-              className="inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl bg-slate-900 px-6 text-sm font-extrabold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98] dark:bg-red-600 dark:hover:bg-red-500"
+              className="inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl bg-[#1A1D21] px-6 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#2F353D] active:scale-[0.98] dark:bg-[#E6E8EC] dark:text-[#0F1115] dark:hover:bg-white"
             >
               <PhoneCall className="h-4 w-4" />
               <span>{t.lostMoneyFooter}</span>
@@ -186,45 +186,45 @@ export default function Home() {
 
             <Link
               to="/blast-radius"
-              className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 shadow-xs transition hover:border-slate-300 hover:text-slate-900 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+              className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border border-[#E5E5E0] bg-white/85 px-5 text-sm font-bold text-[#1A1D21] shadow-xs backdrop-blur-sm transition hover:border-[#CBCBC4] hover:bg-white active:scale-[0.98] dark:border-white/10 dark:bg-[#171A20]/82 dark:text-[#E6E8EC] dark:hover:bg-[#1F232B]"
             >
-              <Radar className="h-4 w-4 text-slate-500 dark:text-slate-300" />
+              <Radar className="h-4 w-4 text-[#5C636E] dark:text-[#969DA8]" />
               <span>{t.blastLink}</span>
-              <ChevronRight className="h-4 w-4 text-slate-400" />
+              <ChevronRight className="h-4 w-4 text-[#8E95A0]" />
             </Link>
           </div>
         </header>
 
         {/* Right: "What happened?" + I Paid a Scammer FIRST (largest) + 3 cards */}
         <main className="flex flex-col lg:col-span-7">
-          <h2 className="mb-3.5 text-xl font-bold tracking-tight text-slate-900 dark:text-white md:mb-4 md:text-2xl">
+          <h2 className="mb-3.5 text-xl font-bold tracking-tight text-[#1A1D21] dark:text-[#E6E8EC] md:mb-4 md:text-2xl">
             {t.whatHappened}
           </h2>
 
           {/* Card 1: Largest primary urgency card */}
           <Link
             to="/golden-hour"
-            className="group mb-3.5 flex min-h-[112px] items-center gap-4 rounded-3xl border-2 border-red-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-50/40 hover:shadow-lg dark:border-red-500/40 dark:bg-[#111827] dark:hover:border-red-500/70 dark:hover:bg-red-950/30 sm:min-h-[126px] sm:p-6 active:scale-[0.98]"
+            className="group mb-3.5 flex min-h-[112px] items-center gap-4 rounded-3xl border border-[#D9B8B5] bg-white/90 p-5 shadow-xs backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#B98580] hover:bg-white hover:shadow-md dark:border-[#9E3E39]/40 dark:bg-[#171A20]/88 dark:hover:border-[#C26A64]/60 dark:hover:bg-[#1D2027] sm:min-h-[126px] sm:p-6 active:scale-[0.98]"
           >
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-red-100 text-red-700 transition group-hover:bg-red-600 group-hover:text-white dark:bg-red-500/20 dark:text-red-400">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#F4E6E5] text-[#8E3631] transition group-hover:bg-[#9E3E39] group-hover:text-white dark:bg-[#9E3E39]/22 dark:text-[#D48A85]">
               <Clock className="h-8 w-8 stroke-[2.2]" />
             </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[20px] font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-[22px]">
+                <span className="text-[20px] font-extrabold tracking-tight text-[#1A1D21] dark:text-[#E6E8EC] sm:text-[22px]">
                   {t.cardPaidTitle}
                 </span>
-                <span className="rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                <span className="rounded-full bg-[#9E3E39] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                   Golden Hour
                 </span>
               </div>
-              <p className="mt-1 text-[14.5px] font-medium text-slate-600 dark:text-slate-300">
+              <p className="mt-1 text-[14.5px] font-medium text-[#5C636E] dark:text-[#969DA8]">
                 {t.cardPaidSub}
               </p>
             </div>
 
-            <ChevronRight className="h-6 w-6 shrink-0 text-red-500 transition group-hover:translate-x-1 group-hover:text-red-700" />
+            <ChevronRight className="h-6 w-6 shrink-0 text-[#9E3E39]/80 transition group-hover:translate-x-1 group-hover:text-[#9E3E39]" />
           </Link>
 
           {/* Cards 2, 3, 4 */}
@@ -238,18 +238,18 @@ export default function Home() {
                   key={card.to}
                   to={card.to}
                   className={[
-                    'group flex min-h-[84px] items-center gap-4 rounded-2xl border bg-white p-4 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-[#111827] sm:min-h-[146px] sm:flex-col sm:items-start sm:justify-between sm:p-4 active:scale-[0.98]',
+                    'group flex min-h-[84px] items-center gap-4 rounded-2xl border bg-white/88 p-4 shadow-xs backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-md dark:bg-[#171A20]/85 dark:hover:bg-[#1D2027] sm:min-h-[146px] sm:flex-col sm:items-start sm:justify-between sm:p-4 active:scale-[0.98]',
                     isAmber
-                      ? 'border-slate-200 hover:border-amber-300 hover:bg-amber-50/30 dark:border-white/10 dark:hover:border-amber-500/50 dark:hover:bg-amber-950/20'
-                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:hover:border-white/25 dark:hover:bg-white/5',
+                      ? 'border-[#E5E5E0] hover:border-[#CBB692] dark:border-white/8 dark:hover:border-[#C8A26A]/45'
+                      : 'border-[#E5E5E0] hover:border-[#C8C8C1] dark:border-white/8 dark:hover:border-white/20',
                   ].join(' ')}
                 >
                   <div
                     className={[
                       'flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl transition',
                       isAmber
-                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-                        : 'bg-slate-100 text-slate-800 dark:bg-white/10 dark:text-slate-200',
+                        ? 'bg-[#F2ECE0] text-[#7C5A28] dark:bg-[#C8A26A]/18 dark:text-[#D9BA8A]'
+                        : 'bg-[#EEEEEA] text-[#2F353D] dark:bg-white/8 dark:text-[#C8D0DB]',
                     ].join(' ')}
                   >
                     <Icon className="h-6 w-6 stroke-[2]" />
@@ -257,17 +257,17 @@ export default function Home() {
 
                   <div className="min-w-0 flex-1 sm:w-full">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[16px] font-bold tracking-tight text-slate-900 dark:text-white">
+                      <span className="text-[16px] font-bold tracking-tight text-[#1A1D21] dark:text-[#E6E8EC]">
                         {card.title}
                       </span>
-                      <ChevronRight className="hidden h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-slate-700 dark:group-hover:text-white sm:block" />
+                      <ChevronRight className="hidden h-4 w-4 shrink-0 text-[#8E95A0] transition group-hover:translate-x-0.5 group-hover:text-[#1A1D21] dark:group-hover:text-[#E6E8EC] sm:block" />
                     </div>
-                    <p className="mt-0.5 text-[13px] leading-snug text-slate-600 dark:text-slate-400">
+                    <p className="mt-0.5 text-[13px] leading-snug text-[#5C636E] dark:text-[#969DA8]">
                       {card.description}
                     </p>
                   </div>
 
-                  <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 sm:hidden" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#8E95A0] transition group-hover:translate-x-0.5 sm:hidden" />
                 </Link>
               );
             })}
@@ -291,20 +291,20 @@ export default function Home() {
               label="Slide to call 1930"
               doneLabel="Calling 1930…"
               errorLabel="Could not dial"
-              trackColor="#dc2626"
+              trackColor="#9E3E39"
               handleColor="#ffffff"
-              successColor="#15803d"
-              dangerColor="#991b1b"
+              successColor="#3A6B5C"
+              dangerColor="#7A2D29"
               width={320}
               height={58}
               radius={29}
               holdMs={1800}
-              icon={<PhoneCall className="h-5 w-5 text-red-600" strokeWidth={2.4} />}
+              icon={<PhoneCall className="h-5 w-5 text-[#9E3E39]" strokeWidth={2.4} />}
               onConfirm={() => {
                 window.location.href = 'tel:1930';
               }}
             />
-            <p className="text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-center text-xs font-medium text-[#5C636E] dark:text-[#969DA8]">
               {t.lostMoneyFooter}
             </p>
           </div>
@@ -312,18 +312,18 @@ export default function Home() {
       </div>
 
       {/* Desktop calm reassurance strip */}
-      <section className="mt-14 hidden grid-cols-3 gap-5 border-t border-slate-200/80 pt-8 dark:border-white/10 md:grid">
+      <section className="mt-14 hidden grid-cols-3 gap-5 border-t border-[#E5E5E0]/90 pt-8 dark:border-white/8 md:grid">
         {REASSURANCE_ITEMS.map(({ icon: Icon, title, detail }) => (
           <div
             key={title}
-            className="flex items-start gap-3.5 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827]"
+            className="flex items-start gap-3.5 rounded-2xl border border-[#E5E5E0] bg-white/85 p-4 shadow-xs backdrop-blur-md dark:border-white/8 dark:bg-[#171A20]/82"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-800 dark:bg-white/10 dark:text-slate-200">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEEEEA] text-[#2F353D] dark:bg-white/8 dark:text-[#C8D0DB]">
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              <h3 className="text-sm font-bold text-[#1A1D21] dark:text-[#E6E8EC]">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#5C636E] dark:text-[#969DA8]">
                 {detail}
               </p>
             </div>
