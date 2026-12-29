@@ -1223,30 +1223,29 @@ export default function GoldenHour() {
               <PhoneCall className="h-4.5 w-4.5 text-red-600 dark:text-red-400" />
               <span>3. Report now</span>
             </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Do the 3 quick actions below. Extra tools are neatly tucked underneath.
+            </p>
 
-            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200">
+            {/* Single calm safety banner (OTP + recovery scams) */}
+            <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-amber-300/80 bg-amber-50/90 p-3 text-xs leading-relaxed text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/12 dark:text-amber-100">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
               <p>
-                Never share your OTP or UPI PIN, even with someone who says they are helping.
+                <strong>Stay safe:</strong> Never share an OTP or UPI PIN, and ignore anyone
+                charging a fee to “recover your money”. Only <strong>1930</strong>,{' '}
+                <strong>cybercrime.gov.in</strong>, and your bank can help.
               </p>
             </div>
 
-            {/* Recovery scam warning */}
-            <div className="mt-2.5 flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50/80 p-3 text-xs text-red-950 dark:border-red-500/35 dark:bg-red-950/35 dark:text-red-100">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
-              <p>
-                <strong>Beware of recovery scams:</strong> Ignore anyone on Telegram, Instagram, or
-                phone promising to “recover your money” for a fee. Only <strong>1930</strong>,{' '}
-                <strong>cybercrime.gov.in</strong>, and your bank can help trace funds.
-              </p>
-            </div>
-
-            <div className="mt-4">
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">
-                <FileText className="h-4 w-4 text-slate-600 dark:text-slate-400" />
-                <span>Read this out on the call</span>
+            {/* A. Read this on the call */}
+            <div className="mt-5">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-extrabold text-white">
+                  A
+                </span>
+                <span>Read this out when you call 1930</span>
               </h3>
-              <blockquote className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-[13.5px] leading-relaxed text-slate-900 dark:border-white/10 dark:bg-[#0B0F17] dark:text-slate-100">
+              <blockquote className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[14px] leading-relaxed text-slate-900 dark:border-white/10 dark:bg-[#0B0F17] dark:text-slate-100">
                 “{callSummary}”
               </blockquote>
 
@@ -1291,11 +1290,17 @@ export default function GoldenHour() {
               </div>
             </div>
 
-            {/* Complaint Reference Tracker */}
-            <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/5">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
-                Complaint Reference Tracker (saved on device)
+            {/* B. Save complaint number */}
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-white/10 dark:bg-white/5">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-white dark:bg-white dark:text-slate-900">
+                  B
+                </span>
+                <span>Save your complaint number</span>
               </h3>
+              <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-slate-400">
+                Write down the number 1930 or your bank gives you (stored only on this device).
+              </p>
               <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
                   <label
@@ -1336,154 +1341,184 @@ export default function GoldenHour() {
               </div>
             </div>
 
-            {/* Bank fraud lines */}
-            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Call your bank’s fraud line
-                  </h3>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                    Ask them to block UPI, raise a fraud complaint and give you a complaint number.
-                  </p>
-                </div>
-                {selectedBank && !selectedBank.isAppOnly && (
-                  <a
-                    href={`tel:${selectedBank.fraudHelpline}`}
-                    className="no-print inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 dark:bg-red-600 dark:hover:bg-red-500"
-                  >
-                    <PhoneCall className="h-3.5 w-3.5" />
-                    <span>
-                      {selectedBank.shortName}: {selectedBank.displayHelpline}
-                    </span>
-                  </a>
-                )}
-              </div>
-
-              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0B0F17]">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
-                    <tr>
-                      <th className="px-3 py-2 font-bold">Bank</th>
-                      <th className="px-3 py-2 font-bold">Fraud Line</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                    {INDIAN_BANKS.map((bank) => (
-                      <tr
-                        key={bank.name}
-                        className={
-                          selectedBank?.name === bank.name
-                            ? 'bg-amber-50/70 dark:bg-amber-500/10'
-                            : ''
-                        }
-                      >
-                        <td className="px-3 py-2 font-bold text-slate-900 dark:text-white">
-                          {bank.name}
-                        </td>
-                        <td className="px-3 py-2 font-mono text-slate-700 dark:text-slate-200">
-                          {bank.isAppOnly ? (
-                            <span className="font-sans text-[11px]">{bank.displayHelpline}</span>
-                          ) : (
-                            <a
-                              href={`tel:${bank.fraudHelpline}`}
-                              className="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-900 dark:text-white dark:decoration-slate-600"
-                            >
-                              {bank.displayHelpline}
-                            </a>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                Bank not listed? Use the number on the back of your card.
-              </p>
-            </div>
-
+            {/* C. File online */}
             <a
               href="https://cybercrime.gov.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="no-print mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-900 transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+              className="no-print mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-900 transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
             >
-              <span>Also file at cybercrime.gov.in</span>
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-extrabold text-white">
+                C
+              </span>
+              <span>Also file online at cybercrime.gov.in</span>
               <ExternalLink className="h-4 w-4 text-slate-500" />
             </a>
 
-            {/* Pre-filled Bank Freeze Request */}
-            <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
-                  Pre-filled bank freeze request
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => handleCopyText(bankFreezeText, 'freeze')}
-                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900"
-                >
-                  {copiedTarget === 'freeze' ? 'Copied' : 'Copy freeze email'}
-                </button>
-              </div>
-              <pre className="mt-2 max-h-36 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-3 font-mono text-[11px] leading-relaxed text-slate-700 dark:border-white/10 dark:bg-[#0B0F17] dark:text-slate-300">
-                {bankFreezeText}
-              </pre>
-            </div>
+            {/* Extra tools neatly tucked into expandable rows */}
+            <div className="no-print mt-5 space-y-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                More helpful tools
+              </p>
 
-            {/* Complete Package + Family Mode + Save Case */}
-            <div className="no-print mt-4">
-              <AgentGate
-                title="Save or share your case?"
-                description="Bundle your evidence, send a family update, or save locally."
-                folderColor="#14b8a6"
-                accentColor="#0f766e"
-                secondaryLabel="Save now"
-                onSecondary={handleSaveCaseToHistory}
-                options={[
-                  {
-                    id: 'package',
-                    label: 'Package',
-                    icon: <PackageCheck className="h-3.5 w-3.5 shrink-0" />,
-                    actionLabel:
-                      copiedTarget === 'package' ? 'Package copied!' : 'Complete Package',
-                    settledTitle: 'Package copied',
-                    settledDescription: 'All details, references, and log are ready to paste.',
-                    onConfirm: () =>
-                      void handleCopyText(
-                        buildCompletePackageText({
-                          evidence: state.evidence,
-                          screenshot: state.screenshot,
-                          checklistDone: doneCount,
-                          checklistTotal: LOCKDOWN_ITEMS.length,
-                          ackNumber: state.ackNumber,
-                          bankTicketId: state.bankTicketId,
-                          actionLog: state.actionLog ?? [],
-                        }),
-                        'package'
-                      ),
-                  },
-                  {
-                    id: 'family',
-                    label: 'Family',
-                    icon: <Users className="h-3.5 w-3.5 shrink-0" />,
-                    actionLabel: copiedTarget === 'family' ? 'Family copied!' : 'Family Mode',
-                    settledTitle: 'Family update ready',
-                    settledDescription: 'Share the calm summary with someone you trust.',
-                    onConfirm: () => void handleShareFamily(),
-                  },
-                  {
-                    id: 'save',
-                    label: 'Save',
-                    icon: <Save className="h-3.5 w-3.5 shrink-0" />,
-                    actionLabel: 'Save case',
-                    settledTitle: 'Case saved on device',
-                    settledDescription: 'Stored in your Case History for quick follow-up.',
-                    onConfirm: handleSaveCaseToHistory,
-                  },
-                ]}
-              />
+              {/* Collapsible: Bank fraud numbers */}
+              <details className="group rounded-2xl border border-slate-200 bg-slate-50/80 dark:border-white/10 dark:bg-white/5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-900 dark:text-white">
+                  <span className="flex items-center gap-2">
+                    <PhoneCall className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                    Bank fraud phone numbers
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 transition group-open:rotate-180">
+                    ▾
+                  </span>
+                </summary>
+                <div className="border-t border-slate-200 px-4 pt-3 pb-4 dark:border-white/10">
+                  {selectedBank && !selectedBank.isAppOnly && (
+                    <a
+                      href={`tel:${selectedBank.fraudHelpline}`}
+                      className="mb-3 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 dark:bg-red-600 dark:hover:bg-red-500"
+                    >
+                      <PhoneCall className="h-3.5 w-3.5" />
+                      <span>
+                        Call {selectedBank.shortName}: {selectedBank.displayHelpline}
+                      </span>
+                    </a>
+                  )}
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0B0F17]">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-slate-200 bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+                        <tr>
+                          <th className="px-3 py-2 font-bold">Bank</th>
+                          <th className="px-3 py-2 font-bold">Fraud Line</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                        {INDIAN_BANKS.map((bank) => (
+                          <tr
+                            key={bank.name}
+                            className={
+                              selectedBank?.name === bank.name
+                                ? 'bg-amber-50/70 dark:bg-amber-500/10'
+                                : ''
+                            }
+                          >
+                            <td className="px-3 py-2 font-bold text-slate-900 dark:text-white">
+                              {bank.name}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-slate-700 dark:text-slate-200">
+                              {bank.isAppOnly ? (
+                                <span className="font-sans text-[11px]">{bank.displayHelpline}</span>
+                              ) : (
+                                <a
+                                  href={`tel:${bank.fraudHelpline}`}
+                                  className="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-900 dark:text-white dark:decoration-slate-600"
+                                >
+                                  {bank.displayHelpline}
+                                </a>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    Bank not listed? Use the number printed on the back of your card.
+                  </p>
+                </div>
+              </details>
+
+              {/* Collapsible: Bank freeze message */}
+              <details className="group rounded-2xl border border-slate-200 bg-slate-50/80 dark:border-white/10 dark:bg-white/5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-900 dark:text-white">
+                  <span className="flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                    Bank freeze email draft
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 transition group-open:rotate-180">
+                    ▾
+                  </span>
+                </summary>
+                <div className="border-t border-slate-200 px-4 pt-3 pb-4 dark:border-white/10">
+                  <div className="mb-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(bankFreezeText, 'freeze')}
+                      className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900"
+                    >
+                      {copiedTarget === 'freeze' ? 'Copied' : 'Copy freeze email'}
+                    </button>
+                  </div>
+                  <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-3 font-mono text-[11px] leading-relaxed text-slate-700 dark:border-white/10 dark:bg-[#0B0F17] dark:text-slate-300">
+                    {bankFreezeText}
+                  </pre>
+                </div>
+              </details>
+
+              {/* Collapsible: Save / share / full package */}
+              <details className="group rounded-2xl border border-slate-200 bg-slate-50/80 dark:border-white/10 dark:bg-white/5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-900 dark:text-white">
+                  <span className="flex items-center gap-2">
+                    <PackageCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                    Save, share or export full case
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 transition group-open:rotate-180">
+                    ▾
+                  </span>
+                </summary>
+                <div className="border-t border-slate-200 p-3 dark:border-white/10">
+                  <AgentGate
+                    title="Save or share your case?"
+                    description="Bundle your evidence, send a family update, or save locally."
+                    folderColor="#14b8a6"
+                    accentColor="#0f766e"
+                    secondaryLabel="Save now"
+                    onSecondary={handleSaveCaseToHistory}
+                    options={[
+                      {
+                        id: 'package',
+                        label: 'Package',
+                        icon: <PackageCheck className="h-3.5 w-3.5 shrink-0" />,
+                        actionLabel:
+                          copiedTarget === 'package' ? 'Package copied!' : 'Complete Package',
+                        settledTitle: 'Package copied',
+                        settledDescription: 'All details, references, and log are ready to paste.',
+                        onConfirm: () =>
+                          void handleCopyText(
+                            buildCompletePackageText({
+                              evidence: state.evidence,
+                              screenshot: state.screenshot,
+                              checklistDone: doneCount,
+                              checklistTotal: LOCKDOWN_ITEMS.length,
+                              ackNumber: state.ackNumber,
+                              bankTicketId: state.bankTicketId,
+                              actionLog: state.actionLog ?? [],
+                            }),
+                            'package'
+                          ),
+                      },
+                      {
+                        id: 'family',
+                        label: 'Family',
+                        icon: <Users className="h-3.5 w-3.5 shrink-0" />,
+                        actionLabel: copiedTarget === 'family' ? 'Family copied!' : 'Family Mode',
+                        settledTitle: 'Family update ready',
+                        settledDescription: 'Share the calm summary with someone you trust.',
+                        onConfirm: () => void handleShareFamily(),
+                      },
+                      {
+                        id: 'save',
+                        label: 'Save',
+                        icon: <Save className="h-3.5 w-3.5 shrink-0" />,
+                        actionLabel: 'Save case',
+                        settledTitle: 'Case saved on device',
+                        settledDescription: 'Stored in your Case History for quick follow-up.',
+                        onConfirm: handleSaveCaseToHistory,
+                      },
+                    ]}
+                  />
+                </div>
+              </details>
             </div>
 
             {!showAllSteps && (
@@ -1506,23 +1541,25 @@ export default function GoldenHour() {
             )}
           </section>
 
-          {/* Auto Time-Stamped Action Log (shown in Report step or Show all) */}
-          <section
+          {/* Auto Time-Stamped Action Log (collapsible) */}
+          <details
             className={[
-              'rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-[#111827]',
+              'group rounded-3xl border border-slate-200 bg-white shadow-xs dark:border-white/10 dark:bg-[#111827]',
               !showAllSteps && activeStep !== 'gh-step-3' ? 'hidden' : '',
             ].join(' ')}
           >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4">
+              <span className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                 <Clock className="h-4 w-4 text-slate-600 dark:text-slate-300" />
                 <span>Session Action Log</span>
-              </h2>
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                {(state.actionLog ?? []).length} events
               </span>
-            </div>
-            <ul className="mt-2.5 max-h-48 space-y-1.5 overflow-y-auto pr-1">
+              <span className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <span>{(state.actionLog ?? []).length} events</span>
+                <span className="transition group-open:rotate-180">▾</span>
+              </span>
+            </summary>
+            <div className="border-t border-slate-200 px-5 pt-3 pb-4 dark:border-white/10">
+              <ul className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
               {(state.actionLog ?? []).map((entry) => (
                 <li
                   key={entry.id}
@@ -1540,7 +1577,8 @@ export default function GoldenHour() {
                 </li>
               ))}
             </ul>
-          </section>
+            </div>
+          </details>
 
           {/* Local Case History (shown in Report step or Show all) */}
           {caseHistory.length > 0 && (
