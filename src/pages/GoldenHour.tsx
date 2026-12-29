@@ -157,6 +157,10 @@ export default function GoldenHour() {
   const [isSecuringEvidence, setIsSecuringEvidence] = useState(false);
   const [shotError, setShotError] = useState<string | null>(null);
 
+  // Guided step view state (prevents overwhelming first-time users)
+  const [activeStep, setActiveStep] = useState<string>('gh-step-1');
+  const [showAllSteps, setShowAllSteps] = useState(false);
+
   // Copy states
   const [copiedTarget, setCopiedTarget] = useState<
     'summary' | 'hash' | 'report' | 'freeze' | 'package' | 'family' | null
@@ -278,9 +282,38 @@ export default function GoldenHour() {
   };
 
   const scrollToStep = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActiveStep(id);
+    if (showAllSteps) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
+
+  const activeStepIdx = Math.max(
+    0,
+    STEPPER_ITEMS.findIndex((s) => s.id === activeStep)
+  );
+  const stepGuides: Record<string, { title: string; hint: string }> = {
+    'gh-step-1': {
+      title: 'Step 1 of 4 · Add details',
+      hint: 'Paste your bank SMS to auto-fill the amount, UTR number, and bank—or type them yourself.',
+    },
+    'gh-step-2': {
+      title: 'Step 2 of 4 · Save your proof',
+      hint: 'Attach a payment screenshot so we can stamp a digital fingerprint on your device.',
+    },
+    'gh-step-3': {
+      title: 'Step 3 of 4 · Report now',
+      hint: 'Use the ready-to-read script on your 1930 call, save your complaint number, and export your case.',
+    },
+    'gh-step-4': {
+      title: 'Step 4 of 4 · Lock down',
+      hint: 'Check off each security step so the scammer cannot cause any further harm.',
+    },
+  };
+  const currentGuide = stepGuides[activeStep] ?? stepGuides['gh-step-1'];
 
   const handleParseSms = async () => {
     const trimmed = state.smsRaw.trim();
@@ -517,43 +550,61 @@ export default function GoldenHour() {
         }
       />
 
-      {/* Quick-step horizontal triage progress bar */}
-      <div className="no-print px-4 pt-3 md:px-6">
-        <div className="grid grid-cols-4 gap-1.5 rounded-2xl border border-slate-200/80 bg-white/85 p-1.5 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-white/5">
-          {STEPPER_ITEMS.map((step) => {
-            const isComplete =
-              (step.id === 'gh-step-1' && !state.evidence.isSampleData && Boolean(state.evidence.utr)) ||
-              (step.id === 'gh-step-2' && Boolean(state.screenshot?.sha256Hash)) ||
-              (step.id === 'gh-step-3' && Boolean(state.ackNumber?.trim())) ||
-              (step.id === 'gh-step-4' && doneCount === LOCKDOWN_ITEMS.length);
+      {/* Quick-step horizontal guided navigation bar */}
+      <div className="no-print px-4 pt-4 md:px-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="grid flex-1 grid-cols-4 gap-1.5 rounded-2xl border border-slate-200/80 bg-white/85 p-1.5 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-white/5">
+            {STEPPER_ITEMS.map((step) => {
+              const isActive = !showAllSteps && activeStep === step.id;
+              const isComplete =
+                (step.id === 'gh-step-1' && !state.evidence.isSampleData && Boolean(state.evidence.utr)) ||
+                (step.id === 'gh-step-2' && Boolean(state.screenshot?.sha256Hash)) ||
+                (step.id === 'gh-step-3' && Boolean(state.ackNumber?.trim())) ||
+                (step.id === 'gh-step-4' && doneCount === LOCKDOWN_ITEMS.length);
 
-            return (
-              <button
-                key={step.id}
-                type="button"
-                onClick={() => scrollToStep(step.id)}
-                className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 active:scale-[0.98] dark:text-slate-200 dark:hover:bg-white/10 sm:text-xs"
-              >
-                <span
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => scrollToStep(step.id)}
+                  aria-current={isActive ? 'step' : undefined}
                   className={[
-                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold',
-                    isComplete
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-200 text-slate-800 dark:bg-white/15 dark:text-white',
+                    'flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2 text-[11px] font-bold transition active:scale-[0.98] sm:text-xs',
+                    isActive
+                      ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
+                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10',
                   ].join(' ')}
                 >
-                  {isComplete ? <Check className="h-3 w-3 stroke-[3]" /> : step.num}
-                </span>
-                <span className="truncate">{step.label}</span>
-              </button>
-            );
-          })}
+                  <span
+                    className={[
+                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold',
+                      isComplete
+                        ? 'bg-emerald-600 text-white'
+                        : isActive
+                        ? 'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900'
+                        : 'bg-slate-200 text-slate-800 dark:bg-white/15 dark:text-white',
+                    ].join(' ')}
+                  >
+                    {isComplete ? <Check className="h-3 w-3 stroke-[3]" /> : step.num}
+                  </span>
+                  <span className="truncate">{step.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAllSteps((prev) => !prev)}
+            className="shrink-0 self-end rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-600 shadow-xs transition hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 sm:self-auto"
+          >
+            {showAllSteps ? 'Step-by-step view' : 'Show all steps'}
+          </button>
         </div>
       </div>
 
-      <main className="grid flex-1 grid-cols-1 items-start gap-5 px-4 pt-4 pb-10 md:px-6 md:pt-5 lg:grid-cols-12 lg:gap-6">
-        {/* LEFT STICKY RAIL: Timer + Slide to Call + Lockdown */}
-        <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:col-span-5">
+      <main className="grid flex-1 grid-cols-1 items-start gap-6 px-4 pt-5 pb-12 md:px-6 lg:grid-cols-12 lg:gap-7">
+        {/* LEFT STICKY RAIL: Timer + Slide to Call + Current step guide */}
+        <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-span-4">
           {/* Countdown card with ambient urgency halo */}
           <section
             aria-label="Golden Hour countdown timer"
@@ -707,80 +758,34 @@ export default function GoldenHour() {
             </div>
           </section>
 
-          {/* Section 4: Lockdown Checklist (desktop left rail) */}
-          <section className="hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] lg:block">
-            <div className="mb-2.5 flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                4. Lock everything down
-              </h2>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold tabular-nums text-slate-800 dark:bg-white/10 dark:text-slate-200">
-                {doneCount} of {LOCKDOWN_ITEMS.length} done
-              </span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
-              <div
-                className="h-full rounded-full bg-teal-600 transition-all duration-300"
-                style={{ width: `${(doneCount / LOCKDOWN_ITEMS.length) * 100}%` }}
-              />
-            </div>
-            <p className="mt-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-              {progressMessage}
-            </p>
-
-            <ul className="mt-3 space-y-2">
-              {LOCKDOWN_ITEMS.map((item) => {
-                const checked = Boolean(state.checklist[item.id]);
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleChecklist(item.id)}
-                      className={[
-                        'flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition active:scale-[0.99]',
-                        checked
-                          ? 'border-teal-200 bg-teal-50/70 dark:border-teal-500/30 dark:bg-teal-500/10'
-                          : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10',
-                      ].join(' ')}
-                    >
-                      <span
-                        className={[
-                          'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition',
-                          checked
-                            ? 'border-teal-600 bg-teal-600 text-white'
-                            : 'border-slate-300 bg-white dark:border-white/20 dark:bg-transparent',
-                        ].join(' ')}
-                      >
-                        {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={[
-                            'text-xs font-bold',
-                            checked
-                              ? 'text-teal-900 line-through decoration-teal-700 decoration-2 dark:text-teal-200 dark:decoration-teal-200'
-                              : 'text-slate-900 dark:text-white',
-                          ].join(' ')}
-                        >
-                          {item.title}
-                        </p>
-                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600 dark:text-slate-400">
-                          {item.detail}
-                        </p>
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          {/* Concise orientation card for first-time users */}
+          {!showAllSteps && (
+            <section className="no-print rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827]">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                {currentGuide.title}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {currentGuide.hint}
+              </p>
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                <div
+                  className="h-full rounded-full bg-teal-600 transition-all duration-300"
+                  style={{ width: `${((activeStepIdx + 1) / STEPPER_ITEMS.length) * 100}%` }}
+                />
+              </div>
+            </section>
+          )}
         </div>
 
-        {/* RIGHT WORKSPACE */}
-        <div className="flex flex-col gap-5 lg:col-span-7">
+        {/* RIGHT WORKSPACE (spacious single-step focus by default) */}
+        <div className="flex flex-col gap-6 lg:col-span-8">
           {/* Section 1: What was paid? */}
           <section
             id="gh-step-1"
-            className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5"
+            className={[
+              'scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-6',
+              !showAllSteps && activeStep !== 'gh-step-1' ? 'hidden' : '',
+            ].join(' ')}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
@@ -989,12 +994,26 @@ export default function GoldenHour() {
                 />
               </div>
             </div>
+            {!showAllSteps && (
+              <div className="no-print mt-6 flex justify-end border-t border-slate-200/80 pt-4 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => scrollToStep('gh-step-2')}
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-extrabold text-white transition hover:bg-slate-800 active:scale-[0.98] dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+                >
+                  Next: Save your proof →
+                </button>
+              </div>
+            )}
           </section>
 
           {/* Section 2: Save your proof (Real SHA-256 Evidence Vault seal) */}
           <section
             id="gh-step-2"
-            className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5"
+            className={[
+              'scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-6',
+              !showAllSteps && activeStep !== 'gh-step-2' ? 'hidden' : '',
+            ].join(' ')}
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white sm:text-lg">
@@ -1122,12 +1141,33 @@ export default function GoldenHour() {
             <p className="mt-3 text-xs font-medium text-slate-600 dark:text-slate-400">
               Do not delete the chat, SMS or call log.
             </p>
+            {!showAllSteps && (
+              <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-slate-200/80 pt-4 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => scrollToStep('gh-step-1')}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
+                >
+                  ← Back: Details
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToStep('gh-step-3')}
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-extrabold text-white transition hover:bg-slate-800 active:scale-[0.98] dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+                >
+                  Next: Report now →
+                </button>
+              </div>
+            )}
           </section>
 
           {/* Section 3: Report now + Complaint Reference Tracker */}
           <section
             id="gh-step-3"
-            className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5"
+            className={[
+              'scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-6',
+              !showAllSteps && activeStep !== 'gh-step-3' ? 'hidden' : '',
+            ].join(' ')}
           >
             <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white sm:text-lg">
               <PhoneCall className="h-4.5 w-4.5 text-red-600 dark:text-red-400" />
@@ -1385,10 +1425,34 @@ export default function GoldenHour() {
                 ]}
               />
             </div>
+
+            {!showAllSteps && (
+              <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-slate-200/80 pt-4 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => scrollToStep('gh-step-2')}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
+                >
+                  ← Back: Proof
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToStep('gh-step-4')}
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-extrabold text-white transition hover:bg-slate-800 active:scale-[0.98] dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+                >
+                  Next: Lock down →
+                </button>
+              </div>
+            )}
           </section>
 
-          {/* Auto Time-Stamped Action Log */}
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5">
+          {/* Auto Time-Stamped Action Log (shown in Report step or Show all) */}
+          <section
+            className={[
+              'rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-[#111827]',
+              !showAllSteps && activeStep !== 'gh-step-3' ? 'hidden' : '',
+            ].join(' ')}
+          >
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                 <Clock className="h-4 w-4 text-slate-600 dark:text-slate-300" />
@@ -1418,9 +1482,14 @@ export default function GoldenHour() {
             </ul>
           </section>
 
-          {/* Local Case History */}
+          {/* Local Case History (shown in Report step or Show all) */}
           {caseHistory.length > 0 && (
-            <section className="no-print rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5">
+            <section
+              className={[
+                'no-print rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-[#111827]',
+                !showAllSteps && activeStep !== 'gh-step-3' ? 'hidden' : '',
+              ].join(' ')}
+            >
               <div className="mb-2.5 flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                   <History className="h-4 w-4 text-slate-600 dark:text-slate-300" />
@@ -1478,10 +1547,13 @@ export default function GoldenHour() {
             </section>
           )}
 
-          {/* Section 4: Lockdown checklist (mobile placement) */}
+          {/* Section 4: Lockdown checklist (desktop & mobile) */}
           <section
             id="gh-step-4"
-            className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] lg:hidden"
+            className={[
+              'scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-6',
+              !showAllSteps && activeStep !== 'gh-step-4' ? 'hidden' : '',
+            ].join(' ')}
           >
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -1546,6 +1618,20 @@ export default function GoldenHour() {
                 );
               })}
             </ul>
+            {!showAllSteps && (
+              <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-slate-200/80 pt-4 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => scrollToStep('gh-step-3')}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
+                >
+                  ← Back: Report
+                </button>
+                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                  {doneCount === LOCKDOWN_ITEMS.length ? 'All steps done!' : 'Keep checking off steps'}
+                </span>
+              </div>
+            )}
           </section>
 
           <Link
