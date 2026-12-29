@@ -64,7 +64,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Interactive 3D Radar background layer */}
       <div className="radar-backdrop" aria-hidden="true">
         <RadarBg
-          color={isDark ? '#7F9BB2' : '#4A6274'}
+          color={isDark ? '#3B5266' : '#1F2937'}
           backgroundColor="transparent"
           mode="sweep"
           speed={0.48}
@@ -74,11 +74,11 @@ export function AppShell({ children }: AppShellProps) {
           spokeCount={12}
           ticks={true}
           targets={5}
-          clutter={isDark ? 0.2 : 0.16}
-          glow={isDark ? 0.58 : 0.35}
-          brightness={0.95}
-          gridOpacity={isDark ? 0.95 : 0.85}
-          lineWidth={1}
+          clutter={isDark ? 0.22 : 0.18}
+          glow={isDark ? 0.48 : 0.42}
+          brightness={isDark ? 1.0 : 1.15}
+          gridOpacity={isDark ? 1.25 : 1.2}
+          lineWidth={1.15}
           tilt={56}
           centerX={0.5}
           centerY={0.56}
@@ -87,7 +87,7 @@ export function AppShell({ children }: AppShellProps) {
           intro={true}
           grain={0.02}
           fade={0.34}
-          opacity={isDark ? 0.42 : 0.34}
+          opacity={isDark ? 0.65 : 0.62}
           lightMode={!isDark}
         />
       </div>
