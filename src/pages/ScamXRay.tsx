@@ -94,7 +94,6 @@ export default function ScamXRay() {
   const [textInput, setTextInput] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [analyzedText, setAnalyzedText] = useState('');
   const [result, setResult] = useState<ScamAnalysisResult | null>(null);
   const [history, setHistory] = useState<ScamAnalysisResult[]>(() =>
     readStorage<ScamAnalysisResult[]>(STORAGE_KEYS.scamHistory, [])
@@ -118,7 +117,6 @@ export default function ScamXRay() {
     setErrorMsg(null);
     setIsAnalyzing(true);
     setResult(null);
-    setAnalyzedText(trimmed);
 
     try {
       const analysis = await runScamXRay(trimmed, 'message');
