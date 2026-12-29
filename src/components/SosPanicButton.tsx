@@ -28,7 +28,7 @@ export function SosPanicButton({
   };
 
   return (
-    <div className={`relative inline-flex items-center justify-center ${className}`}>
+    <div className={`relative flex w-full items-center justify-center ${className}`}>
       {/* Expanding shockwave ripple when pressed */}
       {rippleKey > 0 && (
         <motion.span
