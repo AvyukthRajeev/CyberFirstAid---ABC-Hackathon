@@ -1,8 +1,7 @@
 /**
  * Frontend service layer.
- * Currently uses client-side parsing / mock demo responses so the UI works
- * completely standalone. When the backend in /api is ready, replace the
- * function bodies below with fetch('/api/...') calls without touching pages.
+ * Scam X-Ray calls the live serverless endpoint POST /api/scan with client-side
+ * PII masking and falls back to a labelled sample result if unavailable.
  */
 import type {
   GoldenHourEvidence,
@@ -11,6 +10,7 @@ import type {
 } from '../types/incident';
 import { parseTransactionSms } from '../utils/smsParser';
 import { analyzeScamInput } from '../utils/scamAnalyzer';
+import { maskSensitiveData } from '../utils/maskPii';
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -86,33 +86,22 @@ export async function parseSmsMessage(rawSms: string): Promise<ParsedSmsResult> 
   return parseTransactionSms(rawSms);
 }
 
-export async function simulateScreenshotOcr(
-  fileName: string
-): Promise<{ utr: string; amount: string; beneficiaryUpi: string; summary: string }> {
-  await delay(1100);
-  return {
-    utr: '436218904512',
-    amount: '14500',
-    beneficiaryUpi: 'refund.helpdesk99@ybl',
-    summary: `Demo preview from "${fileName}": real OCR extraction connects when the backend API is live.`,
-  };
-}
-
 export async function runScamXRay(
   input: string,
   inputType: 'message' | 'url' | 'screenshot'
 ): Promise<ScamAnalysisResult> {
   const trimmed = input.trim().slice(0, 3000);
+  const safePayload = maskSensitiveData(trimmed);
   try {
     const res = await fetch('/api/scan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: trimmed }),
+      body: JSON.stringify({ message: safePayload }),
     });
     if (res.ok) {
       const data = (await res.json()) as BackendScanResponse;
       if (data && typeof data.risk === 'string' && Array.isArray(data.flags)) {
-        return mapBackendScanToResult(data, trimmed, inputType);
+        return mapBackendScanToResult(data, safePayload, inputType);
       }
     }
   } catch {
@@ -121,7 +110,7 @@ export async function runScamXRay(
   const fallback = analyzeScamInput(trimmed, inputType);
   return {
     ...fallback,
-    analyzedText: trimmed,
+    analyzedText: safePayload,
     source: 'sample-fallback',
   };
 }

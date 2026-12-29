@@ -6,6 +6,39 @@ const REQUEST_TIMEOUT_MS = 15000;
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const ALLOWED_RISKS = new Set(['high', 'suspicious', 'no_red_flags']);
 const MODEL_NAME_PATTERN = /^[a-zA-Z0-9._-]+$/;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX = 20;
+const rateLimitBuckets = new Map();
+
+function isRateLimited(req) {
+  const forwarded = req.headers?.['x-forwarded-for'];
+  const clientIp =
+    (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '') ||
+    req.socket?.remoteAddress ||
+    'unknown';
+
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (rateLimitBuckets.get(clientIp) || []).filter((ts) => ts > windowStart);
+
+  if (recent.length >= RATE_LIMIT_MAX) {
+    rateLimitBuckets.set(clientIp, recent);
+    return true;
+  }
+
+  recent.push(now);
+  rateLimitBuckets.set(clientIp, recent);
+
+  if (rateLimitBuckets.size > 500) {
+    for (const [ip, timestamps] of rateLimitBuckets.entries()) {
+      if (timestamps.every((ts) => ts <= windowStart)) {
+        rateLimitBuckets.delete(ip);
+      }
+    }
+  }
+
+  return false;
+}
 
 const SYSTEM_INSTRUCTION = [
   'You are CyberFirstAid Scam X-Ray. You analyze suspicious SMS, email, WhatsApp, or payment messages targeting people in India for signs of scams and fraud.',
@@ -256,6 +289,10 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  if (isRateLimited(req)) {
+    return res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
   }
 
   let body;

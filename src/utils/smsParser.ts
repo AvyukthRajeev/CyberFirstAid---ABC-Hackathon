@@ -64,7 +64,7 @@ function extractUpiId(text: string): string | undefined {
   const nonEmail = matches.find(
     (m) => !/\.(com|in|org|net|co|gov|edu)$/i.test(m) && !/@(gmail|yahoo|outlook|hotmail)/i.test(m)
   );
-  return nonEmail ?? matches[0];
+  return nonEmail;
 }
 
 function extractBank(text: string): string | undefined {
@@ -87,16 +87,16 @@ function extractPaymentApp(text: string): PaymentApp | undefined {
 
 function extractDateTime(text: string): string | undefined {
   const timeMatch = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)(?:\s*(am|pm))?\b/i);
-  let hour = '12';
-  let minute = '00';
-  if (timeMatch) {
-    let h = Number(timeMatch[1]);
-    const meridiem = timeMatch[3]?.toLowerCase();
-    if (meridiem === 'pm' && h < 12) h += 12;
-    if (meridiem === 'am' && h === 12) h = 0;
-    hour = pad(h);
-    minute = timeMatch[2];
+  if (!timeMatch) {
+    // Avoid inventing a fake 12:00 timestamp when the SMS doesn't include a time.
+    return undefined;
   }
+  let h = Number(timeMatch[1]);
+  const meridiem = timeMatch[3]?.toLowerCase();
+  if (meridiem === 'pm' && h < 12) h += 12;
+  if (meridiem === 'am' && h === 12) h = 0;
+  const hour = pad(h);
+  const minute = timeMatch[2];
 
   // Pattern: dd-MMM-yy, dd MMM yyyy, or SBI-style ddMMMyy
   const namedMonth = text.match(/\b(\d{1,2})[-/\s]?([a-zA-Z]{3,4})[-/\s]?(\d{2,4})\b/);
