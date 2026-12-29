@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { readStorage, STORAGE_KEYS } from '../utils/storage';
 import type { GoldenHourState } from '../types/incident';
+import SlideCommit from '../components/SlideCommit';
 
 const PRIMARY_CARD = {
   to: '/golden-hour',
@@ -236,15 +237,28 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Mobile Footer */}
-          <div className="mt-7 sm:hidden">
-            <a
-              href="tel:1930"
-              className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-slate-900 px-5 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]"
-            >
-              <PhoneCall className="h-5 w-5" />
-              <span>Lost money? Call 1930 now.</span>
-            </a>
+          {/* Mobile Footer: Swipe to call 1930 */}
+          <div className="mt-7 flex flex-col items-center gap-2 sm:hidden">
+            <SlideCommit
+              label="Slide to call 1930"
+              doneLabel="Calling 1930…"
+              errorLabel="Could not dial"
+              trackColor="#dc2626"
+              handleColor="#ffffff"
+              successColor="#15803d"
+              dangerColor="#991b1b"
+              width={320}
+              height={58}
+              radius={29}
+              holdMs={1800}
+              icon={<PhoneCall className="h-5 w-5 text-red-600" strokeWidth={2.4} />}
+              onConfirm={() => {
+                window.location.href = 'tel:1930';
+              }}
+            />
+            <p className="text-center text-xs font-medium text-slate-500">
+              Lost money? Slide to call National Cyber Crime Helpline (1930).
+            </p>
           </div>
         </main>
       </div>

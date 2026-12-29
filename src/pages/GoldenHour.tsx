@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { LoadingCard } from '../components/LoadingCard';
+import SlideCommit from '../components/SlideCommit';
 import { findBankByName, INDIAN_BANKS } from '../data/banks';
 import {
   createEmptyEvidence,
@@ -474,19 +475,27 @@ export default function GoldenHour() {
               </p>
             </div>
 
-            <div className="no-print mt-4 flex flex-col gap-2">
-              <a
-                href="tel:1930"
-                className="flex min-h-[62px] w-full flex-col items-center justify-center rounded-2xl bg-red-600 px-5 py-2 text-white shadow-md shadow-red-600/20 transition hover:bg-red-700 active:scale-[0.98]"
-              >
-                <span className="flex items-center gap-2 text-lg font-extrabold leading-tight">
-                  <PhoneCall className="h-5 w-5" />
-                  Call 1930
-                </span>
-                <span className="text-[11px] font-medium text-red-100">
-                  National Cyber Crime Helpline
-                </span>
-              </a>
+            <div className="no-print mt-4 flex flex-col items-center gap-2">
+              <SlideCommit
+                label="Slide to call 1930"
+                doneLabel="Calling 1930…"
+                errorLabel="Could not dial"
+                trackColor="#dc2626"
+                handleColor="#ffffff"
+                successColor="#15803d"
+                dangerColor="#991b1b"
+                width={310}
+                height={58}
+                radius={29}
+                holdMs={1800}
+                icon={<PhoneCall className="h-5 w-5 text-red-600" strokeWidth={2.4} />}
+                onConfirm={() => {
+                  window.location.href = 'tel:1930';
+                }}
+              />
+              <span className="text-[11px] font-semibold text-slate-500">
+                National Cyber Crime Helpline · Free 24×7
+              </span>
             </div>
           </section>
 
