@@ -392,7 +392,7 @@ export function SupportChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="fixed inset-0 z-[60] m-0 flex h-dvh w-screen max-h-none max-w-none flex-col overflow-hidden rounded-none border-0 bg-white/98 shadow-none backdrop-blur-xl pointer-events-auto dark:bg-[#15181D]/98 md:static md:mb-3 md:h-[min(540px,calc(100dvh-8.5rem))] md:max-h-[min(540px,calc(100dvh-8.5rem))] md:w-[min(370px,calc(100vw-2rem))] md:rounded-3xl md:border md:border-[#E5E5E0] md:bg-white/95 md:shadow-2xl md:shadow-black/15 md:dark:border-white/[0.1] md:dark:bg-[#15181D]/96 md:dark:shadow-black/65"
+            className="fixed inset-0 z-[60] m-0 flex h-dvh w-screen max-h-none max-w-none flex-col overflow-hidden rounded-none border-0 bg-[#F4F8FB] shadow-none pointer-events-auto dark:bg-[#081522] md:static md:mb-3 md:h-[min(540px,calc(100dvh-8.5rem))] md:max-h-[min(540px,calc(100dvh-8.5rem))] md:w-[min(370px,calc(100vw-2rem))] md:rounded-3xl md:border md:border-[#DCE5EB] md:bg-white/95 md:shadow-2xl md:shadow-black/15 md:backdrop-blur-xl md:dark:border-[#30485A] md:dark:bg-[#102536]/95 md:dark:shadow-black/65"
           >
             {/* Header */}
             <div className="flex shrink-0 flex-col gap-2 border-b border-[#E5E5E0] bg-[#F6F6F4]/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 dark:border-white/[0.08] dark:bg-[#1C2027]/95 md:bg-[#F6F6F4]/90 md:py-3 md:dark:bg-[#1C2027]/92">
