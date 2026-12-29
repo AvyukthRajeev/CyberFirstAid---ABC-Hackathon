@@ -18,6 +18,7 @@ export interface UploadedScreenshot {
   type: string;
   dataUrl: string | null;
   uploadedAt: number;
+  sha256Hash?: string;
   ocrSimulated?: boolean;
   ocrSummary?: string;
 }

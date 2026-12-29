@@ -1,24 +1,15 @@
 import type { GoldenHourEvidence } from '../types/incident';
 
-export function getSampleDateTimeLocal(): string {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - 12);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(
-    now.getHours()
-  )}:${pad(now.getMinutes())}`;
-}
-
 export function createSampleEvidence(): GoldenHourEvidence {
   return {
-    amount: '14500',
-    utr: '436218904512',
-    beneficiaryUpi: 'refund.helpdesk99@ybl',
-    bank: 'HDFC Bank',
-    dateTime: getSampleDateTimeLocal(),
+    amount: '24999',
+    utr: '636412345678',
+    beneficiaryUpi: 'kycverify.desk@fakebank',
+    bank: 'SBI',
+    dateTime: '2026-12-29T14:35',
     paymentApp: 'PhonePe',
-    scammerContact: '+91 98XXX X4321',
-    notes: 'Caller posed as electricity board support and asked for a small verification transfer.',
+    scammerContact: '',
+    notes: '',
     isSampleData: true,
   };
 }
@@ -38,14 +29,16 @@ export function createEmptyEvidence(): GoldenHourEvidence {
 }
 
 export const SAMPLE_SMS_DEBIT =
-  'Sent Rs.14,500.00 from HDFC Bank A/C **4821 to refund.helpdesk99@ybl on 29-12-26 11:28. UPI Ref No 436218904512. Not you? Call 18002586161.';
+  'Rs.24999.00 debited from A/c XX1234 on 29-12-26 14:35 to VPA kycverify.desk@fakebank. UPI Ref 636412345678. -SBI';
+
+export const SAMPLE_SCAM_MESSAGE =
+  'Dear customer, your SBI account will be BLOCKED today. Update your KYC at http://sbi-kyc-update.example and share the OTP with our officer.';
 
 export const SAMPLE_SCAM_MESSAGES = [
   {
-    label: 'KYC Expiry',
+    label: 'Try a sample',
     type: 'message' as const,
-    content:
-      'URGENT: Your SBI YONO account KYC expires TODAY at 5 PM. Your account will be blocked. Update immediately at http://sbi-kyc-verify-now.xyz/login and share OTP sent to your phone.',
+    content: SAMPLE_SCAM_MESSAGE,
   },
   {
     label: 'Electricity Bill',
