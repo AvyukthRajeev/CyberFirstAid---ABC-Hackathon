@@ -1,0 +1,131 @@
+.slide-commit {
+  position: relative;
+  display: inline-block;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.slide-commit[data-disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.slide-commit__track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--sc-radius);
+  background: var(--sc-track);
+  overflow: hidden;
+  cursor: grab;
+}
+
+.slide-commit[data-held] .slide-commit__track {
+  cursor: grabbing;
+}
+
+.slide-commit__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: calc(var(--sc-pad) + 26px);
+  padding-right: calc(var(--sc-pad) + 18px);
+  font-size: var(--sc-font);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sc-ink);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.slide-commit__text--error {
+  display: none;
+  color: #fff;
+}
+
+.slide-commit[data-phase='error'] .slide-commit__text--plain {
+  display: none;
+}
+
+.slide-commit[data-phase='error'] .slide-commit__text--error {
+  display: inline;
+}
+
+.slide-commit__capsule {
+  position: absolute;
+  inset: var(--sc-pad);
+  border-radius: var(--sc-grip-r);
+  background: var(--sc-ink);
+  color: var(--sc-on-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.slide-commit__capsule:focus-visible {
+  box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
+}
+
+.slide-commit[data-phase='done'] .slide-commit__capsule {
+  background: var(--sc-ok);
+  color: var(--sc-on-ok);
+}
+
+.slide-commit[data-phase='error'] .slide-commit__capsule {
+  background: var(--sc-no);
+  color: var(--sc-on-no);
+}
+
+.slide-commit__content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-commit__arrow,
+.slide-commit__spin,
+.slide-commit__done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.slide-commit__done {
+  gap: 6px;
+  font-size: var(--sc-font);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.slide-commit__spinner {
+  animation: slide-commit-rotate 0.8s linear infinite;
+}
+
+@keyframes slide-commit-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.slide-commit__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
