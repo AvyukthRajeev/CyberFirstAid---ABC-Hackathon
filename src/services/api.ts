@@ -39,15 +39,15 @@ function mapBackendScanToResult(
     no_red_flags: 12,
   };
   const defaultVerdictMap: Record<BackendScanResponse['risk'], string> = {
-    high: 'High Risk — Likely Scam',
-    suspicious: 'Suspicious — Proceed Carefully',
-    no_red_flags: 'No Red Flags Found — Still Verify',
+    high: 'High — Likely Scam',
+    suspicious: 'Medium — Proceed Carefully',
+    no_red_flags: 'No known red flags — Still Verify',
   };
 
   const level = levelMap[data.risk] ?? 'suspicious';
   const verdict = data.scam_type
-    ? `${level === 'high' ? 'High Risk' : level === 'suspicious' ? 'Suspicious' : 'Low Risk'} — ${data.scam_type}`
-    : defaultVerdictMap[data.risk] ?? 'Suspicious — Proceed Carefully';
+    ? `${level === 'high' ? 'High' : level === 'suspicious' ? 'Medium' : 'No known red flags'} — ${data.scam_type}`
+    : defaultVerdictMap[data.risk] ?? 'Medium — Proceed Carefully';
 
   const mappedFlags =
     data.flags.length > 0
