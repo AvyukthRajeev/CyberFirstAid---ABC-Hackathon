@@ -120,7 +120,10 @@ export interface ChatMessage {
   content: string;
 }
 
-export async function sendChatMessage(messages: ChatMessage[]): Promise<string> {
+export async function sendChatMessage(
+  messages: ChatMessage[],
+  language: 'en' | 'hi' | 'kn' | 'ne' = 'en'
+): Promise<string> {
   const safeMessages = messages.slice(-6).map((msg) => ({
     role: msg.role,
     content:
@@ -132,7 +135,7 @@ export async function sendChatMessage(messages: ChatMessage[]): Promise<string> 
   const res = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages: safeMessages }),
+    body: JSON.stringify({ messages: safeMessages, language }),
   });
 
   let data: { reply?: string; error?: string } | null = null;

@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { type ChatMessage, sendChatMessage } from '../services/api';
+import { LANG_OPTIONS, type LangCode, useLanguage } from '../context/LanguageContext';
 import { readStorage, writeStorage } from '../utils/storage';
 
 const CHAT_STORAGE_KEY = 'cfa.supportChat.v1';
@@ -19,6 +20,151 @@ const MAX_INPUT_LEN = 800;
 interface DisplayMessage extends ChatMessage {
   id: string;
   isOfflineFallback?: boolean;
+}
+
+interface ChatLocaleCopy {
+  title: string;
+  subtitle: string;
+  welcome: string;
+  commonDoubts: string;
+  quickDoubts: string[];
+  thinking: string;
+  safetyNote: string;
+  placeholder: string;
+  offlineLabel: string;
+  fallbackDefault: string;
+  fallbackMoneyBack: string;
+  fallbackTimer: string;
+  fallbackOtp: string;
+  fallbackPortal: string;
+  fallbackPhone: string;
+}
+
+const CHAT_COPY: Record<LangCode, ChatLocaleCopy> = {
+  en: {
+    title: 'Calm Support AI',
+    subtitle: 'Here to help you feel safe',
+    welcome:
+      "Take a slow breath — you don't have to figure this out alone. Tell me what happened and I'll guide you step by step.",
+    commonDoubts: 'Common doubts',
+    quickDoubts: [
+      'Will I get my money back?',
+      'Is it too late after 1 hour?',
+      'I shared my OTP — what now?',
+      'How do I report online?',
+    ],
+    thinking: 'Thinking carefully…',
+    safetyNote: 'Never share OTP, PIN, or passwords',
+    placeholder: 'Ask what to do next…',
+    offlineLabel: 'Quick calm guide (live AI unavailable)',
+    fallbackDefault:
+      'I hear you, and we’ll take this step by step. Live AI couldn’t be reached just now: never share any OTP, UPI PIN, or password with anyone. If money was lost, call 1930 right away and open Golden Hour. If you have a suspicious message, paste it into Scam X-Ray.',
+    fallbackMoneyBack:
+      'The sooner you call 1930 and alert your bank’s fraud line, the better the chance of freezing the money. Keep your UTR number, UPI ID, and screenshot ready, and ask for a complaint number.',
+    fallbackTimer:
+      '60 minutes is only an urgency guide, never a deadline where everything is lost. It is still worth calling 1930, alerting your bank, and filing at cybercrime.gov.in right now.',
+    fallbackOtp:
+      'Stay calm. 1) Check your bank/UPI app for unexpected debits, 2) Call your bank’s fraud line to pause UPI or lower your limit, 3) Change your email and banking passwords, and 4) If money moved, call 1930 immediately.',
+    fallbackPortal:
+      'Visit cybercrime.gov.in → select Report Financial Fraud (or call 1930 first). Keep your UTR / Transaction ID, scammer UPI ID, date/time, and payment screenshot ready.',
+    fallbackPhone:
+      '1) Block your SIM with your mobile operator, 2) Lock your phone using android.com/find or icloud.com/find, 3) Call your bank to pause UPI/banking, and 4) Block your IMEI on sancharsaathi.gov.in after filing a police complaint.',
+  },
+  hi: {
+    title: 'शांत सहायता AI',
+    subtitle: 'आप अकेले नहीं हैं — कदम दर कदम मदद',
+    welcome:
+      'गहरी सांस लें — घबराने की ज़रूरत नहीं है। मुझे बताइए क्या हुआ, मैं आपको एक-एक कदम समझाऊँगा।',
+    commonDoubts: 'आम सवाल',
+    quickDoubts: [
+      'क्या मेरे पैसे वापस मिलेंगे?',
+      '1 घंटे बाद भी शिकायत कर सकते हैं?',
+      'मैंने OTP बता दिया — अब क्या करूँ?',
+      'ऑनलाइन शिकायत कैसे करें?',
+    ],
+    thinking: 'जवाब तैयार हो रहा है…',
+    safetyNote: 'OTP, PIN या पासवर्ड किसी को न बताएँ',
+    placeholder: 'आगे क्या करें, पूछें…',
+    offlineLabel: 'त्वरित गाइड (लाइव AI उपलब्ध नहीं)',
+    fallbackDefault:
+      'चिंता न करें, हम एक-एक कदम चलेंगे। अभी लाइव AI उपलब्ध नहीं है: किसी को भी OTP, UPI PIN या पासवर्ड न बताएँ। अगर पैसे कट गए हैं, तो तुरंत 1930 पर कॉल करें और गोल्डन आवर खोलें। संदिग्ध संदेश को स्कैम एक्स-रे में जाँचें।',
+    fallbackMoneyBack:
+      'जितनी जल्दी आप 1930 और अपने बैंक की फ्रॉड लाइन को कॉल करेंगे, पैसे फ्रीज़ होने की संभावना उतनी बेहतर होगी। UTR नंबर, UPI ID और स्क्रीनशॉट तैयार रखें और शिकायत नंबर ज़रूर लें।',
+    fallbackTimer:
+      '60 मिनट केवल जल्दी कार्रवाई का मार्गदर्शक है, कोई अंतिम समय-सीमा नहीं। अभी भी 1930 पर कॉल करना, बैंक को बताना और cybercrime.gov.in पर शिकायत दर्ज करना बहुत ज़रूरी है।',
+    fallbackOtp:
+      'शांत रहें। 1) बैंक/UPI ऐप में कोई अनजान लेन-देन देखें, 2) बैंक को कॉल करके UPI रोकें या लिमिट कम करें, 3) ईमेल और बैंकिंग पासवर्ड बदलें, 4) पैसे कटे हों तो तुरंत 1930 पर कॉल करें।',
+    fallbackPortal:
+      'cybercrime.gov.in पर जाएँ → Report Financial Fraud चुनें (या पहले 1930 पर कॉल करें)। UTR नंबर, स्कैमर की UPI ID, समय और स्क्रीनशॉट पास रखें।',
+    fallbackPhone:
+      '1) मोबाइल ऑपरेटर से SIM तुरंत ब्लॉक कराएँ, 2) android.com/find या icloud.com/find से फोन लॉक करें, 3) बैंक से UPI/बैंकिंग रुकवाएँ, 4) पुलिस शिकायत के बाद sancharsaathi.gov.in पर IMEI ब्लॉक करें।',
+  },
+  kn: {
+    title: 'ಶಾಂತ ಸಹಾಯ AI',
+    subtitle: 'ನೀವು ಒಬ್ಬರೇ ಅಲ್ಲ — ಹಂತ ಹಂತವಾಗಿ ಸಹಾಯ',
+    welcome:
+      'ನಿಧಾನವಾಗಿ ಉಸಿರಾಡಿ — ಗಾಬರಿಯಾಗಬೇಡಿ. ಏನಾಯಿತು ಎಂದು ನನಗೆ ತಿಳಿಸಿ, ನಾನು ಹಂತ ಹಂತವಾಗಿ ನಿಮಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡುತ್ತೇನೆ.',
+    commonDoubts: 'ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು',
+    quickDoubts: [
+      'ನನ್ನ ಹಣ ಮರಳಿ ಸಿಗುತ್ತದೆಯೇ?',
+      '1 ಗಂಟೆಯ ನಂತರ ದೂರು ನೀಡಬಹುದೇ?',
+      'ನಾನು OTP ಹಂಚಿಕೊಂಡೆ — ಈಗ ಏನು ಮಾಡಲಿ?',
+      'ಆನ್‌ಲೈನ್ ದೂರು ಹೇಗೆ ನೀಡುವುದು?',
+    ],
+    thinking: 'ಎಚ್ಚರಿಕೆಯಿಂದ ಯೋಚಿಸುತ್ತಿದ್ದೇವೆ…',
+    safetyNote: 'OTP, PIN ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ',
+    placeholder: 'ಮುಂದೆ ಏನು ಮಾಡಬೇಕು ಎಂದು ಕೇಳಿ…',
+    offlineLabel: 'ತ್ವರಿತ ಮಾರ್ಗದರ್ಶಿ (ಲೈವ್ AI ಲಭ್ಯವಿಲ್ಲ)',
+    fallbackDefault:
+      'ಚಿಂತಿಸಬೇಡಿ, ಒಂದೊಂದೇ ಹಂತ ಮಾಡೋಣ. ಈಗ ಲೈವ್ AI ಸಂಪರ್ಕವಾಗಲಿಲ್ಲ: OTP, UPI PIN ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಯಾರಿಗೂ ನೀಡಬೇಡಿ. ಹಣ ಕಳೆದಿದ್ದರೆ ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ ಮತ್ತು ಗೋಲ್ಡನ್ ಅವರ್ ತೆರೆಯಿರಿ. ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶವನ್ನು ಸ್ಕ್ಯಾಮ್ ಎಕ್ಸ್-ರೇನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.',
+    fallbackMoneyBack:
+      'ನೀವು ಎಷ್ಟು ಬೇಗ 1930 ಮತ್ತು ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಫ್ರಾಡ್ ಲೈನ್‌ಗೆ ಕರೆ ಮಾಡುತ್ತೀರೋ, ಹಣವನ್ನು ಫ್ರೀಜ್ ಮಾಡುವ ಸಾಧ್ಯತೆ ಹೆಚ್ಚು. UTR ಸಂಖ್ಯೆ, UPI ID ಮತ್ತು ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಸಿದ್ಧವಾಗಿಟ್ಟುಕೊಳ್ಳಿ.',
+    fallbackTimer:
+      '60 ನಿಮಿಷ ಎಂಬುದು ತ್ವರಿತ ಕ್ರಮದ ಮಾರ್ಗದರ್ಶಿ ಮಾತ್ರ, ಕೊನೆಯ ಗಡುವಲ್ಲ. ಈಗಲೂ 1930 ಗೆ ಕರೆ ಮಾಡುವುದು, ಬ್ಯಾಂಕಿಗೆ ತಿಳಿಸುವುದು ಮತ್ತು cybercrime.gov.in ನಲ್ಲಿ ದೂರು ನೀಡುವುದು ತುಂಬಾ ಉಪಯುಕ್ತ.',
+    fallbackOtp:
+      'ಶಾಂತವಾಗಿರಿ. 1) ಬ್ಯಾಂಕ್/UPI ಆ್ಯಪ್‌ನಲ್ಲಿ ಅನಧಿಕೃತ ಕಡಿತ ಇದೆಯೇ ನೋಡಿ, 2) ಬ್ಯಾಂಕಿಗೆ ಕರೆ ಮಾಡಿ UPI ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಿ, 3) ಇಮೇಲ್ ಮತ್ತು ಬ್ಯಾಂಕಿಂಗ್ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ, 4) ಹಣ ಹೋಗಿದ್ದರೆ ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
+    fallbackPortal:
+      'cybercrime.gov.in ಗೆ ಭೇಟಿ ನೀಡಿ → Report Financial Fraud ಆಯ್ಕೆಮಾಡಿ (ಅಥವಾ ಮೊದಲು 1930 ಗೆ ಕರೆ ಮಾಡಿ). UTR ಸಂಖ್ಯೆ, ಸ್ಕ್ಯಾಮರ್ UPI ID, ದಿನಾಂಕ/ಸಮಯ ಮತ್ತು ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಸಿದ್ಧವಾಗಿರಲಿ.',
+    fallbackPhone:
+      '1) ಮೊಬೈಲ್ ಆಪರೇಟರ್‌ಗೆ ಕರೆ ಮಾಡಿ SIM ಬ್ಲಾಕ್ ಮಾಡಿ, 2) android.com/find ಅಥವಾ icloud.com/find ಬಳಸಿ ಫೋನ್ ಲಾಕ್ ಮಾಡಿ, 3) ಬ್ಯಾಂಕಿಗೆ ಕರೆ ಮಾಡಿ UPI ನಿಲ್ಲಿಸಿ, 4) ಪೊಲೀಸ್ ದೂರಿನ ನಂತರ sancharsaathi.gov.in ನಲ್ಲಿ IMEI ಬ್ಲಾಕ್ ಮಾಡಿ.',
+  },
+  ne: {
+    title: 'शान्त सहायता AI',
+    subtitle: 'तपाईं एक्लै हुनुहुन्न — चरणबद्ध सहयोग',
+    welcome:
+      'लामो सास लिनुहोस् — आत्तिनु पर्दैन। के भयो मलाई भन्नुहोस्, म तपाईंलाई चरणबद्ध रूपमा सहयोग गर्नेछु।',
+    commonDoubts: 'सामान्य प्रश्नहरू',
+    quickDoubts: [
+      'के मेरो पैसा फिर्ता आउँछ?',
+      '१ घण्टा पछि पनि उजुरी गर्न मिल्छ?',
+      'मैले OTP दिएँ — अब के गरूँ?',
+      'अनलाइन उजुरी कसरी गर्ने?',
+    ],
+    thinking: 'जवाफ तयार हुँदैछ…',
+    safetyNote: 'OTP, PIN वा पासवर्ड कसैलाई नदिनुहोस्',
+    placeholder: 'अब के गर्ने, सोध्नुहोस्…',
+    offlineLabel: 'छिटो गाइड (लाइभ AI उपलब्ध छैन)',
+    fallbackDefault:
+      'चिन्ता नगर्नुहोस्, हामी एक-एक चरण गर्नेछौं। अहिले लाइभ AI उपलब्ध छैन: कसैलाई पनि OTP, UPI PIN वा पासवर्ड नदिनुहोस्। पैसा गुमेको छ भने तुरुन्त 1930 मा कल गर्नुहोस् र गोल्डेन आवर खोल्नुहोस्। शंकास्पद सन्देश स्क्याम एक्स-रेमा जाँच गर्नुहोस्।',
+    fallbackMoneyBack:
+      'जति छिटो 1930 र आफ्नो बैंकको फ्रड लाइनमा कल गर्नुहुन्छ, पैसा फ्रिज हुने सम्भावना त्यति नै राम्रो हुन्छ। UTR नम्बर, UPI ID र स्क्रिनशट तयार राख्नुहोस् र उजुरी नम्बर लिनुहोस्।',
+    fallbackTimer:
+      '६० मिनेट केवल छिटो कदम चाल्ने मार्गदर्शन हो, अन्तिम समयसीमा होइन। अहिले पनि 1930 मा कल गर्न, बैंकलाई जानकारी दिन र cybercrime.gov.in मा उजुरी गर्न अति महत्वपूर्ण छ।',
+    fallbackOtp:
+      'शान्त रहनुहोस्। 1) बैंक/UPI एपमा कुनै अनधिकृत कारोबार हेर्नुहोस्, 2) बैंकमा कल गरेर UPI रोक्नुहोस् वा लिमिट घटाउनुहोस्, 3) इमेल र बैंकिङ पासवर्ड बदल्नुहोस्, 4) पैसा कटेको छ भने तुरुन्त 1930 मा कल गर्नुहोस्।',
+    fallbackPortal:
+      'cybercrime.gov.in मा जानुहोस् → Report Financial Fraud छान्नुहोस् (वा पहिले 1930 मा कल गर्नुहोस्)। UTR नम्बर, स्क्यामरको UPI ID, मिति/समय र स्क्रिनशट साथमा राख्नुहोस्।',
+    fallbackPhone:
+      '1) मोबाइल अपरेटरलाई भनी SIM ब्लक गर्नुहोस्, 2) android.com/find वा icloud.com/find बाट फोन लक गर्नुहोस्, 3) बैंकमा कल गरी UPI/बैंकिङ रोक्नुहोस्, 4) प्रहरी उजुरीपछि sancharsaathi.gov.in मा IMEI ब्लक गर्नुहोस्।',
+  },
+};
+
+function makeWelcomeMessage(lang: LangCode): DisplayMessage {
+  return {
+    id: `welcome-${lang}`,
+    role: 'assistant',
+    content: CHAT_COPY[lang].welcome,
+  };
 }
 
 function renderInlineMarkdown(line: string, lineKey: number): ReactNode[] {
@@ -72,53 +218,75 @@ function renderFormattedMessage(content: string): ReactNode {
   });
 }
 
-const WELCOME_MESSAGE: DisplayMessage = {
-  id: 'welcome',
-  role: 'assistant',
-  content:
-    "Take a slow breath — you don't have to figure this out alone. Tell me what happened and I'll guide you step by step.",
-};
-
-const QUICK_DOUBTS = [
-  'Will I get my money back?',
-  'Is it too late after 1 hour?',
-  'I shared my OTP — what now?',
-  'How do I report online?',
-];
-
-function buildGentleFallback(question: string): string {
+function buildGentleFallback(question: string, lang: LangCode): string {
+  const c = CHAT_COPY[lang];
   const q = question.toLowerCase();
 
-  if (q.includes('money back') || q.includes('refund') || q.includes('recover')) {
-    return "I know how stressful this feels. The sooner you call 1930 and alert your bank’s fraud line, the better the chance of freezing the money before it moves further. Keep your UTR number, UPI ID, and screenshot ready, and ask both 1930 and your bank for a complaint number. (Live AI is temporarily unreachable — this is a quick calm guide.)";
+  if (
+    q.includes('money back') ||
+    q.includes('refund') ||
+    q.includes('recover') ||
+    q.includes('वापस') ||
+    q.includes('फिर्ता') ||
+    q.includes('ಮರಳಿ')
+  ) {
+    return c.fallbackMoneyBack;
   }
 
-  if (q.includes('60') || q.includes('timer') || q.includes('late') || q.includes('passed') || q.includes('hour')) {
-    return "Please don’t lose hope — 60 minutes is only an urgency guide, never a deadline where everything is lost. It is still absolutely worth calling 1930, alerting your bank, and filing at cybercrime.gov.in right now. (Live AI is temporarily unreachable — this is a quick calm guide.)";
+  if (
+    q.includes('60') ||
+    q.includes('timer') ||
+    q.includes('late') ||
+    q.includes('passed') ||
+    q.includes('hour') ||
+    q.includes('घंटे') ||
+    q.includes('घण्टा') ||
+    q.includes('ಗಂಟೆ')
+  ) {
+    return c.fallbackTimer;
   }
 
   if (q.includes('otp') || q.includes('pin') || q.includes('cvv')) {
-    return "It’s okay — scammers are trained to create panic, so don’t blame yourself. Right now: 1) Check your bank/UPI app for any unexpected debit, 2) Call your bank’s fraud line to temporarily block UPI or lower your daily limit, 3) Change your email and banking passwords, and 4) If any money moved, call 1930 immediately. (Live AI is temporarily unreachable — this is a quick calm guide.)";
+    return c.fallbackOtp;
   }
 
-  if (q.includes('cybercrime') || q.includes('portal') || q.includes('file') || q.includes('complaint')) {
-    return "To file calmly: visit cybercrime.gov.in → select 'Report Financial Fraud' (or call 1930 first so they help log it). Keep your UTR / Transaction ID, scammer UPI ID, date/time, and payment screenshot handy. You can also use Golden Hour’s On-Call Mode to read everything easily. (Live AI is temporarily unreachable — this is a quick calm guide.)";
+  if (
+    q.includes('cybercrime') ||
+    q.includes('portal') ||
+    q.includes('file') ||
+    q.includes('complaint') ||
+    q.includes('report') ||
+    q.includes('शिकायत') ||
+    q.includes('उजुरी') ||
+    q.includes('ದೂರು')
+  ) {
+    return c.fallbackPortal;
   }
 
-  if (q.includes('lost') || q.includes('stolen') || q.includes('phone')) {
-    return "Take it one step at a time: 1) Block your SIM with your mobile operator so no OTPs can be read, 2) Lock your phone using android.com/find or icloud.com/find, 3) Call your bank to pause UPI/banking, and 4) Block your IMEI on sancharsaathi.gov.in after filing a police complaint. (Live AI is temporarily unreachable — this is a quick calm guide.)";
+  if (
+    q.includes('lost') ||
+    q.includes('stolen') ||
+    q.includes('phone') ||
+    q.includes('खो') ||
+    q.includes('हरायो') ||
+    q.includes('ಕಳೆದಿದೆ')
+  ) {
+    return c.fallbackPhone;
   }
 
-  return "I hear you, and we’ll take this step by step. Live AI couldn’t be reached just now, so here’s the safest immediate path: never share any OTP, UPI PIN, or password with anyone. If money was lost, call 1930 right away and open Golden Hour. If you have a suspicious message, paste it into Scam X-Ray to check for red flags.";
+  return c.fallbackDefault;
 }
 
 export function SupportChatWidget() {
+  const { lang, setLang } = useLanguage();
+  const copy = CHAT_COPY[lang];
+
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [messages, setMessages] = useState<DisplayMessage[]>(() => {
     const saved = readStorage<DisplayMessage[]>(CHAT_STORAGE_KEY, []);
-    return saved.length > 0 ? saved : [WELCOME_MESSAGE];
+    return saved.length > 0 ? saved : [makeWelcomeMessage(lang)];
   });
 
   const endRef = useRef<HTMLDivElement>(null);
@@ -128,6 +296,15 @@ export function SupportChatWidget() {
   useEffect(() => {
     writeStorage(CHAT_STORAGE_KEY, messages.slice(-14));
   }, [messages]);
+
+  // Keep the welcome message translated when user switches language
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.length === 1 && prev[0].id.startsWith('welcome')
+        ? [makeWelcomeMessage(lang)]
+        : prev
+    );
+  }, [lang]);
 
   useEffect(() => {
     if (open) {
@@ -140,7 +317,6 @@ export function SupportChatWidget() {
     const text = raw.trim().slice(0, MAX_INPUT_LEN);
     if (!text || isSending) return;
 
-    // Prevent accidental duplicate API calls within 3 seconds
     const now = Date.now();
     if (lastSentRef.current.text === text && now - lastSentRef.current.at < 3000) return;
     lastSentRef.current = { text, at: now };
@@ -158,11 +334,11 @@ export function SupportChatWidget() {
 
     try {
       const apiPayload: ChatMessage[] = nextHistory
-        .filter((m) => m.id !== 'welcome' && !m.isOfflineFallback)
+        .filter((m) => !m.id.startsWith('welcome') && !m.isOfflineFallback)
         .slice(-6)
         .map((m) => ({ role: m.role, content: m.content }));
 
-      const reply = await sendChatMessage(apiPayload);
+      const reply = await sendChatMessage(apiPayload, lang);
       setMessages((prev) => [
         ...prev,
         {
@@ -177,7 +353,7 @@ export function SupportChatWidget() {
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          content: buildGentleFallback(text),
+          content: buildGentleFallback(text, lang),
           isOfflineFallback: true,
         },
       ]);
@@ -192,7 +368,7 @@ export function SupportChatWidget() {
   };
 
   const handleClear = () => {
-    setMessages([WELCOME_MESSAGE]);
+    setMessages([makeWelcomeMessage(lang)]);
   };
 
   return (
@@ -207,43 +383,69 @@ export function SupportChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="mb-3 flex max-h-[min(520px,calc(100dvh-8.5rem))] h-[min(520px,calc(100dvh-8.5rem))] w-[min(365px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/20 pointer-events-auto dark:border-white/15 dark:bg-[#111827] dark:shadow-black/60"
+            className="mb-3 flex h-[min(540px,calc(100dvh-8.5rem))] max-h-[min(540px,calc(100dvh-8.5rem))] w-[min(370px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E5E5E0] bg-white/95 shadow-2xl shadow-black/15 backdrop-blur-xl pointer-events-auto dark:border-white/10 dark:bg-[#171A20]/96 dark:shadow-black/60"
           >
             {/* Header */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-gradient-to-r from-sky-50 via-white to-teal-50/70 px-4 py-3 dark:border-white/10 dark:from-sky-950/50 dark:via-[#111827] dark:to-teal-950/40">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs dark:bg-teal-600">
-                  <HeartHandshake className="h-5 w-5" />
+            <div className="flex shrink-0 flex-col gap-2 border-b border-[#E5E5E0] bg-[#F6F6F4]/90 px-4 py-3 dark:border-white/8 dark:bg-[#12151B]">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs dark:bg-[#E6E8EC] dark:text-[#0F1115]">
+                    <HeartHandshake className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-extrabold text-[#1A1D21] dark:text-[#E6E8EC]">
+                      {copy.title}
+                    </p>
+                    <p className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-[#5C636E] dark:text-[#969DA8]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#4F7A68] dark:bg-[#7AA896]" />
+                      {copy.subtitle}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
-                    Calm Support AI
-                  </p>
-                  <p className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
-                    Here to help you feel safe
-                  </p>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    title="Start a new chat"
+                    aria-label="Clear chat"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5C636E] transition hover:bg-black/5 hover:text-[#1A1D21] dark:text-[#969DA8] dark:hover:bg-white/10 dark:hover:text-[#E6E8EC]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close support chat"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5C636E] transition hover:bg-black/5 hover:text-[#1A1D21] dark:text-[#969DA8] dark:hover:bg-white/10 dark:hover:text-[#E6E8EC]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  title="Start a new chat"
-                  aria-label="Clear chat"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close support chat"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+              {/* Language selector */}
+              <div
+                role="group"
+                aria-label="Chat language"
+                className="flex items-center gap-1 rounded-xl border border-[#E5E5E0] bg-white p-0.5 dark:border-white/8 dark:bg-white/5"
+              >
+                {LANG_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    title={opt.label}
+                    onClick={() => setLang(opt.code)}
+                    className={[
+                      'flex-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition',
+                      lang === opt.code
+                        ? 'bg-[#1A1D21] text-white shadow-xs dark:bg-white/16 dark:text-[#E6E8EC]'
+                        : 'text-[#5C636E] hover:text-[#1A1D21] dark:text-[#969DA8] dark:hover:text-[#E6E8EC]',
+                    ].join(' ')}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -260,15 +462,15 @@ export function SupportChatWidget() {
                       className={[
                         'max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words',
                         isUser
-                          ? 'rounded-br-md bg-slate-900 text-white dark:bg-sky-600 dark:text-white'
-                          : 'rounded-bl-md border border-slate-200/80 bg-slate-50 text-slate-800 dark:border-white/10 dark:bg-white/5 dark:text-slate-100',
+                          ? 'rounded-br-md bg-[#1A1D21] text-white dark:bg-[#2F3A47] dark:text-[#E6E8EC]'
+                          : 'rounded-bl-md border border-[#E5E5E0] bg-[#F6F6F4] text-[#1A1D21] dark:border-white/8 dark:bg-white/5 dark:text-[#E6E8EC]',
                       ].join(' ')}
                     >
                       {isUser ? msg.content : renderFormattedMessage(msg.content)}
                     </div>
                     {msg.isOfflineFallback && (
-                      <span className="mt-1 px-1 text-[10px] font-medium text-amber-700 dark:text-amber-300">
-                        Quick calm guide (live AI unavailable)
+                      <span className="mt-1 px-1 text-[10px] font-medium text-[#7C5A28] dark:text-[#D9BA8A]">
+                        {copy.offlineLabel}
                       </span>
                     )}
                   </div>
@@ -277,26 +479,26 @@ export function SupportChatWidget() {
 
               {isSending && (
                 <div className="flex items-start">
-                  <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-600 dark:text-teal-400" />
-                    <span>Thinking carefully…</span>
+                  <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-[#E5E5E0] bg-[#F6F6F4] px-3.5 py-2.5 text-xs font-medium text-[#5C636E] dark:border-white/8 dark:bg-white/5 dark:text-[#969DA8]">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#4A6274] dark:text-[#7F9BB2]" />
+                    <span>{copy.thinking}</span>
                   </div>
                 </div>
               )}
 
-              {/* Quick chips when user hasn't asked much yet */}
+              {/* Quick chips */}
               {messages.length <= 2 && !isSending && (
                 <div className="pt-1">
-                  <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wide text-slate-400">
-                    Common doubts
+                  <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wide text-[#8E95A0]">
+                    {copy.commonDoubts}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {QUICK_DOUBTS.map((chip) => (
+                    {copy.quickDoubts.map((chip) => (
                       <button
                         key={chip}
                         type="button"
                         onClick={() => void sendText(chip)}
-                        className="rounded-full border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-left text-[11.5px] font-semibold text-teal-900 transition hover:bg-teal-100 active:scale-[0.98] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-200 dark:hover:bg-teal-500/25"
+                        className="rounded-full border border-[#D8DDE2] bg-[#F6F6F4] px-2.5 py-1.5 text-left text-[11.5px] font-medium text-[#2F353D] transition hover:border-[#4A6274]/40 hover:bg-[#ECEEEB] active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-[#C8D0DB] dark:hover:bg-white/10"
                       >
                         {chip}
                       </button>
@@ -309,14 +511,14 @@ export function SupportChatWidget() {
             </div>
 
             {/* Soft safety note + urgent shortcut */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-3.5 py-1.5 text-[10.5px] text-slate-500 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#E5E5E0]/80 bg-[#F6F6F4]/70 px-3.5 py-1.5 text-[10.5px] text-[#5C636E] dark:border-white/6 dark:bg-white/[0.02] dark:text-[#969DA8]">
               <span className="inline-flex items-center gap-1 truncate">
-                <ShieldCheck className="h-3 w-3 shrink-0 text-teal-600 dark:text-teal-400" />
-                Never share OTP, PIN, or passwords
+                <ShieldCheck className="h-3 w-3 shrink-0 text-[#4F7A68] dark:text-[#7AA896]" />
+                {copy.safetyNote}
               </span>
               <a
                 href="tel:1930"
-                className="inline-flex shrink-0 items-center gap-1 font-bold text-red-600 hover:underline dark:text-red-400"
+                className="inline-flex shrink-0 items-center gap-1 font-bold text-[#9E3E39] hover:underline dark:text-[#D48A85]"
               >
                 <PhoneCall className="h-3 w-3" />
                 1930
@@ -326,7 +528,7 @@ export function SupportChatWidget() {
             {/* Input bar */}
             <form
               onSubmit={handleSubmit}
-              className="relative z-10 flex shrink-0 items-center gap-2 border-t border-slate-200/80 bg-white px-3 py-2.5 pointer-events-auto dark:border-white/10 dark:bg-[#0B0F17]"
+              className="relative z-10 flex shrink-0 items-center gap-2 border-t border-[#E5E5E0] bg-white px-3 py-2.5 pointer-events-auto dark:border-white/8 dark:bg-[#12151B]"
             >
               <input
                 ref={inputRef}
@@ -336,19 +538,19 @@ export function SupportChatWidget() {
                 inputMode="text"
                 readOnly={false}
                 disabled={false}
-                aria-label="Type your question"
+                aria-label={copy.placeholder}
                 maxLength={MAX_INPUT_LEN}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onClick={(e) => e.currentTarget.focus()}
-                placeholder="Ask what to do next…"
-                className="min-h-[44px] min-w-0 flex-1 appearance-none rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 caret-teal-700 placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none dark:border-white/20 dark:bg-white/10 dark:text-white dark:caret-teal-300 dark:placeholder:text-slate-400 dark:focus:border-teal-400"
+                placeholder={copy.placeholder}
+                className="min-h-[44px] min-w-0 flex-1 appearance-none rounded-xl border border-[#D4D6D2] bg-white px-3 text-sm text-[#1A1D21] caret-[#1A1D21] placeholder:text-[#8E95A0] focus:border-[#4A6274] focus:ring-2 focus:ring-[#4A6274]/20 focus:outline-none dark:border-white/15 dark:bg-white/6 dark:text-[#E6E8EC] dark:caret-[#E6E8EC] dark:placeholder:text-[#7D8590] dark:focus:border-[#7F9BB2]"
               />
               <button
                 type="submit"
                 disabled={isSending || !input.trim()}
                 aria-label="Send message"
-                className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-45 active:scale-95 dark:bg-teal-600 dark:hover:bg-teal-500"
+                className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs transition hover:bg-[#2F353D] disabled:cursor-not-allowed disabled:opacity-40 active:scale-95 dark:bg-[#E6E8EC] dark:text-[#0F1115] dark:hover:bg-white"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -364,7 +566,7 @@ export function SupportChatWidget() {
         aria-expanded={open}
         aria-label={open ? 'Close Calm Support AI' : 'Open Calm Support AI'}
         title={open ? 'Close assistant' : 'Ask CyberFirstAid assistant'}
-        className="group flex h-14 w-14 items-center justify-center rounded-full border border-teal-400/35 bg-teal-700 text-white shadow-lg shadow-teal-900/30 transition hover:-translate-y-0.5 hover:bg-teal-800 active:scale-95 dark:bg-teal-600 dark:shadow-black/50 dark:hover:bg-teal-500"
+        className="group flex h-14 w-14 items-center justify-center rounded-full border border-black/10 bg-[#1A1D21] text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#2F353D] active:scale-95 dark:border-white/15 dark:bg-[#E6E8EC] dark:text-[#0F1115] dark:shadow-black/50 dark:hover:bg-white"
       >
         {open ? <X className="h-6 w-6" /> : <Bot className="h-7 w-7 transition group-hover:scale-105" />}
       </button>

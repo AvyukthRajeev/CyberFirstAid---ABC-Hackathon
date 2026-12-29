@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { readStorage, writeStorage } from '../utils/storage';
 
-export type LangCode = 'en' | 'hi' | 'kn';
+export type LangCode = 'en' | 'hi' | 'kn' | 'ne';
 
 interface UiCopy {
   tagline: string;
@@ -85,12 +85,33 @@ const COPY: Record<LangCode, UiCopy> = {
     lostMoneyFooter: 'ಹಣ ಕಳೆದಿದೆಯೇ? ಈಗಲೇ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
     blastLink: 'ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಏನಿದೆ?',
   },
+  ne: {
+    tagline: 'साइबर घटनाका लागि प्राथमिक उपचार',
+    whatHappened: 'के भयो?',
+    helplineReady: '24×7 हेल्पलाइन तयार',
+    navHome: 'होम',
+    navTimer: 'गोल्डेन आवर',
+    navPanic: 'प्यानिक मोड',
+    navScan: 'स्क्याम एक्स-रे',
+    navLock: 'ब्लास्ट रेडियस',
+    cardPaidTitle: 'मैले स्क्यामरलाई पैसा पठाएँ',
+    cardPaidSub: 'अहिले गोल्डेन आवर सुरु गर्नुहोस्',
+    cardHackedTitle: 'खाता ह्याक भयो',
+    cardHackedSub: 'नियन्त्रण फिर्ता लिनुहोस्',
+    cardLostTitle: 'फोन हरायो / चोरी भयो',
+    cardLostSub: 'कसैले प्रयोग गर्नुअघि लक गर्नुहोस्',
+    cardScamTitle: 'शंकास्पद सन्देश',
+    cardScamSub: 'क्लिक गर्नुअघि जाँच गर्नुहोस्',
+    lostMoneyFooter: 'पैसा हरायो? अहिले 1930 मा कल गर्नुहोस्।',
+    blastLink: 'जोखिम जाँच गर्नुहोस्',
+  },
 };
 
 export const LANG_OPTIONS: { code: LangCode; short: string; label: string }[] = [
   { code: 'en', short: 'EN', label: 'English' },
   { code: 'hi', short: 'हि', label: 'हिन्दी' },
   { code: 'kn', short: 'ಕ', label: 'ಕನ್ನಡ' },
+  { code: 'ne', short: 'ने', label: 'नेपाली' },
 ];
 
 interface LanguageContextValue {
@@ -106,7 +127,7 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<LangCode>(() => {
     const saved = readStorage<LangCode | null>(LANG_STORAGE_KEY, null);
-    return saved === 'hi' || saved === 'kn' ? saved : 'en';
+    return saved === 'hi' || saved === 'kn' || saved === 'ne' ? saved : 'en';
   });
 
   useEffect(() => {
