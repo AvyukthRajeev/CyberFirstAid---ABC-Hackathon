@@ -63,7 +63,7 @@ export default function PanicMode() {
           <button
             type="button"
             onClick={resetChecklist}
-            className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+            className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -77,7 +77,7 @@ export default function PanicMode() {
           <div
             role="tablist"
             aria-label="Emergency type"
-            className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-slate-100 p-1"
+            className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-white/5"
           >
             <button
               type="button"
@@ -87,8 +87,8 @@ export default function PanicMode() {
               className={[
                 'flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition',
                 mode === 'lost-phone'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900',
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-white/15 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
               ].join(' ')}
             >
               <Smartphone className="h-4 w-4" />
@@ -102,8 +102,8 @@ export default function PanicMode() {
               className={[
                 'flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition',
                 mode === 'account-hacked'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900',
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-white/15 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
               ].join(' ')}
             >
               <UserX className="h-4 w-4" />
@@ -111,25 +111,25 @@ export default function PanicMode() {
             </button>
           </div>
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs">
+          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827]">
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white dark:bg-red-600">
                 <ShieldAlert className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-extrabold text-slate-900">{current.title}</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{current.subtitle}</p>
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{current.title}</h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{current.subtitle}</p>
               </div>
             </div>
 
             <div className="mt-4">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
                 <span>Progress</span>
                 <span className="tabular-nums">
                   {doneCount} of {current.steps.length} done ({pct}%)
                 </span>
               </div>
-              <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
                 <div
                   className="h-full rounded-full bg-teal-700 transition-all duration-300"
                   style={{ width: `${pct}%` }}
@@ -192,12 +192,12 @@ export default function PanicMode() {
               <div
                 key={step.id}
                 className={[
-                  'rounded-2xl border bg-white p-4 shadow-xs transition',
+                  'rounded-2xl border bg-white p-4 shadow-xs transition dark:bg-[#111827]',
                   done
-                    ? 'border-teal-200 bg-teal-50/50'
+                    ? 'border-teal-200 bg-teal-50/50 dark:border-teal-500/35 dark:bg-teal-500/10'
                     : isCritical
-                    ? 'border-amber-300'
-                    : 'border-slate-200',
+                    ? 'border-amber-300 dark:border-amber-500/45'
+                    : 'border-slate-200 dark:border-white/10',
                 ].join(' ')}
               >
                 <button
@@ -222,12 +222,16 @@ export default function PanicMode() {
                     <h3
                       className={[
                         'text-[15px] font-bold leading-snug',
-                        done ? 'text-teal-900 line-through decoration-teal-600/50' : 'text-slate-900',
+                        done
+                          ? 'text-teal-900 line-through decoration-teal-600/50 dark:text-teal-300'
+                          : 'text-slate-900 dark:text-white',
                       ].join(' ')}
                     >
                       {step.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{step.detail}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                      {step.detail}
+                    </p>
                   </div>
                 </button>
 

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -15,6 +17,15 @@
   body {
     margin: 0;
     min-height: 100dvh;
+    background-color: #f8fafc;
+    color: #0f172a;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  .dark body,
+  html.dark body {
+    background-color: #0b0f17;
+    color: #f1f5f9;
   }
 
   input,
@@ -29,21 +40,110 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Subtle architectural dot-grid + radial vignette */
+.cfa-backdrop {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(15, 23, 42, 0.055), transparent 70%),
+    radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+.dark .cfa-backdrop {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -12%, rgba(220, 38, 38, 0.14), transparent 65%),
+    radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+/* Ambient urgency halo behind Golden Hour timer */
+@keyframes halo-breathe {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.06);
+  }
+}
+
+.animate-halo {
+  animation: halo-breathe 3.4s ease-in-out infinite;
+}
+
 @keyframes pulse-soft {
   0%, 100% {
     opacity: 1;
   }
   50% {
-    opacity: 0.6;
+    opacity: 0.52;
   }
 }
 
 .animate-pulse-soft {
-  animation: pulse-soft 2.2s ease-in-out infinite;
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+/* Sleek shimmer skeleton for Scam X-Ray */
+@keyframes cfa-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(226, 232, 240, 0.75) 25%,
+    rgba(241, 245, 249, 0.95) 50%,
+    rgba(226, 232, 240, 0.75) 75%
+  );
+  background-size: 200% 100%;
+  animation: cfa-shimmer 1.5s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.75) 25%,
+    rgba(51, 65, 85, 0.85) 50%,
+    rgba(30, 41, 59, 0.75) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* Quote focus pulse when clicking a flag in Scam X-Ray */
+@keyframes quote-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.45);
+  }
+}
+
+.quote-highlight-active {
+  animation: quote-pulse 0.85s ease-in-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-halo,
+  .animate-pulse-soft,
+  .skeleton-shimmer,
+  .quote-highlight-active {
+    animation: none !important;
+  }
 }
 
 @media print {
   body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .cfa-backdrop {
     background: #ffffff !important;
   }
   .no-print {
