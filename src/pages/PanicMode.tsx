@@ -139,18 +139,24 @@ export default function PanicMode() {
           </section>
 
           {mode === 'lost-phone' && (
-            <section className="hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-xs lg:block">
-              <h3 className="text-sm font-bold text-slate-900">Mobile operator helplines</h3>
-              <p className="mt-0.5 text-xs text-slate-500">Call from another phone to block SIM</p>
+            <section className="hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] lg:block">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Mobile operator helplines
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Call from another phone to block SIM
+              </p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {TELECOM_HELPLINES.map((op) => (
                   <a
                     key={op.carrier}
                     href={`tel:${op.number}`}
-                    className="flex min-h-[54px] flex-col items-start justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 transition hover:bg-slate-100"
+                    className="flex min-h-[54px] flex-col items-start justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
                   >
-                    <span className="text-xs font-extrabold text-slate-900">{op.carrier}</span>
-                    <span className="font-mono text-[11px] font-medium text-slate-600">
+                    <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                      {op.carrier}
+                    </span>
+                    <span className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">
                       {op.display}
                     </span>
                   </a>
@@ -163,7 +169,7 @@ export default function PanicMode() {
           {mode === 'lost-phone' ? (
             <Link
               to="/blast-radius"
-              className="hidden min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98] lg:flex"
+              className="hidden min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98] dark:border dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15 lg:flex"
             >
               <Radar className="h-4 w-4" />
               <span>See what to lock first</span>
@@ -255,18 +261,24 @@ export default function PanicMode() {
 
         {/* Mobile operator helplines */}
         {mode === 'lost-phone' && (
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs lg:hidden">
-            <h3 className="text-sm font-bold text-slate-900">Mobile operator helplines</h3>
-            <p className="mt-0.5 text-xs text-slate-500">Call from another phone to block SIM</p>
+          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] lg:hidden">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Mobile operator helplines
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Call from another phone to block SIM
+            </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {TELECOM_HELPLINES.map((op) => (
                 <a
                   key={op.carrier}
                   href={`tel:${op.number}`}
-                  className="flex min-h-[54px] flex-col items-start justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 transition hover:bg-slate-100"
+                  className="flex min-h-[54px] flex-col items-start justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
                 >
-                  <span className="text-xs font-extrabold text-slate-900">{op.carrier}</span>
-                  <span className="font-mono text-[11px] font-medium text-slate-600">
+                  <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                    {op.carrier}
+                  </span>
+                  <span className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     {op.display}
                   </span>
                 </a>
@@ -279,7 +291,7 @@ export default function PanicMode() {
         {mode === 'lost-phone' ? (
           <Link
             to="/blast-radius"
-            className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 text-base font-extrabold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98] lg:hidden"
+            className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 text-base font-extrabold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98] dark:border dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15 lg:hidden"
           >
             <Radar className="h-5 w-5" />
             <span>See what to lock first</span>
