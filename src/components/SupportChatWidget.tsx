@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   HeartHandshake,
@@ -19,6 +19,57 @@ const MAX_INPUT_LEN = 1500;
 interface DisplayMessage extends ChatMessage {
   id: string;
   isOfflineFallback?: boolean;
+}
+
+function renderInlineMarkdown(line: string, lineKey: number): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const tokenRe = /\*\*(.+?)\*\*|\*(.+?)\*/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let tokenIdx = 0;
+
+  while ((match = tokenRe.exec(line)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(line.slice(lastIndex, match.index));
+    }
+    if (match[1] !== undefined) {
+      parts.push(
+        <strong key={`${lineKey}-b-${tokenIdx++}`} className="font-bold">
+          {match[1]}
+        </strong>
+      );
+    } else if (match[2] !== undefined) {
+      parts.push(
+        <em key={`${lineKey}-i-${tokenIdx++}`} className="italic">
+          {match[2]}
+        </em>
+      );
+    }
+    lastIndex = tokenRe.lastIndex;
+  }
+
+  if (lastIndex < line.length) {
+    parts.push(line.slice(lastIndex).replace(/\*\*/g, ''));
+  }
+
+  return parts;
+}
+
+function renderFormattedMessage(content: string): ReactNode {
+  const lines = content.split('\n');
+  return lines.map((rawLine, idx) => {
+    const bulletMatch = rawLine.match(/^(\s*)[*-]\s+(.*)$/);
+    const renderedLine = bulletMatch
+      ? [bulletMatch[1] + '• ', ...renderInlineMarkdown(bulletMatch[2], idx)]
+      : renderInlineMarkdown(rawLine, idx);
+
+    return (
+      <span key={idx}>
+        {renderedLine}
+        {idx < lines.length - 1 ? '\n' : null}
+      </span>
+    );
+  });
 }
 
 const WELCOME_MESSAGE: DisplayMessage = {
@@ -207,7 +258,7 @@ export function SupportChatWidget() {
                           : 'rounded-bl-md border border-slate-200/80 bg-slate-50 text-slate-800 dark:border-white/10 dark:bg-white/5 dark:text-slate-100',
                       ].join(' ')}
                     >
-                      {msg.content}
+                      {isUser ? msg.content : renderFormattedMessage(msg.content)}
                     </div>
                     {msg.isOfflineFallback && (
                       <span className="mt-1 px-1 text-[10px] font-medium text-amber-700 dark:text-amber-300">
