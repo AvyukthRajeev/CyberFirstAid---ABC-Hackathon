@@ -64,7 +64,7 @@ export interface ParsedSmsResult {
   missingFields: string[];
 }
 
-export type PanicModeType = 'lost-phone' | 'account-hacked';
+export type PanicModeType = 'lost-phone' | 'account-hacked' | 'threatening';
 
 export interface PanicStep {
   id: string;

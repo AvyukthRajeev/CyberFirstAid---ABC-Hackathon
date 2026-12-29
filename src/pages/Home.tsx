@@ -8,6 +8,7 @@ import {
   Moon,
   PhoneCall,
   Radar,
+  ShieldAlert,
   ShieldCheck,
   ShieldPlus,
   Smartphone,
@@ -274,6 +275,25 @@ export default function Home() {
               );
             })}
           </div>
+
+          {/* Card 5: Digital arrest / sextortion panic shortcut */}
+          <Link
+            to="/panic?mode=threatening"
+            className="group mt-3.5 flex min-h-[72px] items-center gap-3.5 rounded-2xl border border-[#8E95A0]/25 bg-white/55 px-4 py-3.5 shadow-xs backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#9E3E39]/45 hover:bg-white/75 dark:border-white/12 dark:bg-[#1E2228]/55 dark:hover:border-[#9E3E39]/60 dark:hover:bg-[#1E2228]/78 active:scale-[0.98]"
+          >
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#9E3E39]/12 text-[#9E3E39] dark:bg-[#9E3E39]/25 dark:text-[#E59893]">
+              <ShieldAlert className="h-5 w-5 stroke-[2]" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-[15px] font-bold tracking-tight text-[#1A1D21] dark:text-[#E6E8EC]">
+                {t.cardThreatTitle}
+              </span>
+              <span className="block text-[12.5px] text-[#5C636E] dark:text-[#969DA8]">
+                {t.cardThreatSub}
+              </span>
+            </div>
+            <ChevronRight className="h-5 w-5 shrink-0 text-[#9E3E39] transition group-hover:translate-x-0.5" />
+          </Link>
 
           {/* Mobile BlastRadius link */}
           <div className="mt-5 flex justify-center sm:hidden">

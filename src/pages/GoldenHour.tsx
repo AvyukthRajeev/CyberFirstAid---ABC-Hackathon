@@ -213,6 +213,20 @@ export default function GoldenHour() {
     [state.evidence.bank]
   );
 
+  const timeSinceTxLabel = useMemo(() => {
+    if (!state.evidence.dateTime) return null;
+    const txTime = new Date(state.evidence.dateTime).getTime();
+    if (!Number.isFinite(txTime) || txTime > nowMs) return null;
+    const diffMin = Math.floor((nowMs - txTime) / 60000);
+    if (diffMin < 1) return 'Paid just now';
+    if (diffMin < 60) return `Paid ${diffMin} min ago`;
+    const hrs = Math.floor(diffMin / 60);
+    const mins = diffMin % 60;
+    if (hrs < 24) return mins > 0 ? `Paid ${hrs} hr ${mins} min ago` : `Paid ${hrs} hr ago`;
+    const days = Math.floor(hrs / 24);
+    return `Paid ${days} day${days > 1 ? 's' : ''} ago — still worth reporting`;
+  }, [state.evidence.dateTime, nowMs]);
+
   const callSummary = useMemo(
     () => build1930CallScript(state.evidence),
     [state.evidence]
@@ -550,6 +564,36 @@ export default function GoldenHour() {
         }
       />
 
+      {/* Top one-tap emergency call strip (help before form filling) */}
+      <div className="no-print px-4 pt-3 md:px-6">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-red-200/80 bg-red-50/80 p-2 dark:border-red-500/35 dark:bg-red-950/35">
+          <a
+            href="tel:1930"
+            className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-xs font-extrabold text-white shadow-xs transition hover:bg-red-700 active:scale-[0.98] sm:flex-none sm:text-sm"
+          >
+            <PhoneCall className="h-4 w-4 shrink-0" />
+            <span>Call 1930 (Free · 24×7)</span>
+          </a>
+          {selectedBank?.fraudHelpline ? (
+            <a
+              href={`tel:${selectedBank.fraudHelpline.replace(/[^0-9+]/g, '')}`}
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-4 text-xs font-bold text-red-900 transition hover:bg-red-50 active:scale-[0.98] dark:border-red-400/35 dark:bg-white/10 dark:text-red-100 sm:flex-none"
+            >
+              <PhoneCall className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Call {selectedBank.name}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => scrollToStep('gh-step-3')}
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white/80 px-3 text-xs font-bold text-red-900 transition hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-red-100 sm:flex-none"
+            >
+              <span>Bank fraud numbers</span>
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Quick-step horizontal guided navigation bar */}
       <div className="no-print px-4 pt-4 md:px-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -712,6 +756,12 @@ export default function GoldenHour() {
                     ? 'Keep going. It is still worth reporting.'
                     : 'Act fast. The sooner you report, the better the chance of freezing the money.'}
                 </p>
+                {timeSinceTxLabel && (
+                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+                    <Clock className="h-3 w-3 shrink-0" />
+                    <span>{timeSinceTxLabel}</span>
+                  </p>
+                )}
                 <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                   Stay calm. Do these steps one by one.
                 </p>
@@ -1178,6 +1228,16 @@ export default function GoldenHour() {
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
               <p>
                 Never share your OTP or UPI PIN, even with someone who says they are helping.
+              </p>
+            </div>
+
+            {/* Recovery scam warning */}
+            <div className="mt-2.5 flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50/80 p-3 text-xs text-red-950 dark:border-red-500/35 dark:bg-red-950/35 dark:text-red-100">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+              <p>
+                <strong>Beware of recovery scams:</strong> Ignore anyone on Telegram, Instagram, or
+                phone promising to “recover your money” for a fee. Only <strong>1930</strong>,{' '}
+                <strong>cybercrime.gov.in</strong>, and your bank can help trace funds.
               </p>
             </div>
 

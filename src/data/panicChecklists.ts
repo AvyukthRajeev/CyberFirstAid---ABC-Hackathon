@@ -95,6 +95,51 @@ export const PANIC_CHECKLISTS: Record<
       },
     ],
   },
+  threatening: {
+    title: 'Someone is threatening me',
+    subtitle: 'Digital arrest, fake police calls, or sextortion — you are NOT in trouble.',
+    steps: [
+      {
+        id: 'th-hangup',
+        title: 'Hang up immediately',
+        detail: 'Real police, CBI, courts, or customs NEVER arrest or interrogate people on video calls or WhatsApp.',
+        priority: 'critical',
+      },
+      {
+        id: 'th-no-pay',
+        title: 'Do NOT pay or share anything',
+        detail: 'Scammers use fear to rush you into transferring money or sending photos. Paying never stops the threats.',
+        priority: 'critical',
+      },
+      {
+        id: 'th-privacy',
+        title: 'Stop chatting & lock accounts',
+        detail: 'Block the caller, make your social media profiles private, and do NOT click any links they send.',
+        priority: 'critical',
+      },
+      {
+        id: 'th-proof',
+        title: 'Save screenshots & numbers',
+        detail: 'Keep the phone number, WhatsApp handle, UPI ID, and threat messages before blocking—do not delete them.',
+        priority: 'high',
+      },
+      {
+        id: 'th-support',
+        title: 'Tell someone you trust',
+        detail: 'Call a family member or close friend right now. You are not alone and this is not your fault.',
+        priority: 'high',
+      },
+      {
+        id: 'th-report',
+        title: 'Report safely online or by call',
+        detail: 'Call 1930 if money was sent, or file confidentially on cybercrime.gov.in (women & children can report anonymously).',
+        priority: 'standard',
+        actionLabel: 'Open cybercrime.gov.in',
+        actionHref: 'https://cybercrime.gov.in/',
+        actionExternal: true,
+      },
+    ],
+  },
 };
 
 export const TELECOM_HELPLINES = [

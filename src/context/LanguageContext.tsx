@@ -20,6 +20,8 @@ interface UiCopy {
   cardLostSub: string;
   cardScamTitle: string;
   cardScamSub: string;
+  cardThreatTitle: string;
+  cardThreatSub: string;
   lostMoneyFooter: string;
   blastLink: string;
 }
@@ -42,6 +44,8 @@ const COPY: Record<LangCode, UiCopy> = {
     cardLostSub: 'Lock your SIM & device fast',
     cardScamTitle: 'Suspicious Message',
     cardScamSub: 'Check it before you click',
+    cardThreatTitle: 'Someone Is Threatening Me',
+    cardThreatSub: 'Digital arrest or sextortion help',
     lostMoneyFooter: 'Call 1930 now',
     blastLink: 'Check your risk',
   },
@@ -62,6 +66,8 @@ const COPY: Record<LangCode, UiCopy> = {
     cardLostSub: 'किसी के उपयोग से पहले लॉक करें',
     cardScamTitle: 'संदिग्ध संदेश',
     cardScamSub: 'क्लिक करने से पहले जांचें',
+    cardThreatTitle: 'कोई मुझे धमका रहा है',
+    cardThreatSub: 'डिजिटल अरेस्ट या ब्लैकमेल मदद',
     lostMoneyFooter: 'पैसे कट गए? अभी 1930 पर कॉल करें।',
     blastLink: 'आपके फोन में क्या है?',
   },
@@ -82,6 +88,8 @@ const COPY: Record<LangCode, UiCopy> = {
     cardLostSub: 'ಬೇರೆಯವರು ಬಳಸುವ ಮುನ್ನ ಲಾಕ್ ಮಾಡಿ',
     cardScamTitle: 'ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶ',
     cardScamSub: 'ಕ್ಲಿಕ್ ಮಾಡುವ ಮುನ್ನ ಪರಿಶೀಲಿಸಿ',
+    cardThreatTitle: 'ಯಾರೋ ನನಗೆ ಬೆದರಿಕೆ ಹಾಕುತ್ತಿದ್ದಾರೆ',
+    cardThreatSub: 'ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್ ಅಥವಾ ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್ ಸಹಾಯ',
     lostMoneyFooter: 'ಹಣ ಕಳೆದಿದೆಯೇ? ಈಗಲೇ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
     blastLink: 'ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಏನಿದೆ?',
   },
@@ -102,6 +110,8 @@ const COPY: Record<LangCode, UiCopy> = {
     cardLostSub: 'कसैले प्रयोग गर्नुअघि लक गर्नुहोस्',
     cardScamTitle: 'शंकास्पद सन्देश',
     cardScamSub: 'क्लिक गर्नुअघि जाँच गर्नुहोस्',
+    cardThreatTitle: 'कसैले मलाई धम्क्याइरहेको छ',
+    cardThreatSub: 'डिजिटल अरेस्ट वा ब्ल्याकमेल मद्दत',
     lostMoneyFooter: 'पैसा हरायो? अहिले 1930 मा कल गर्नुहोस्।',
     blastLink: 'जोखिम जाँच गर्नुहोस्',
   },

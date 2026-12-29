@@ -16,7 +16,9 @@ import type { PanicModeType } from '../types/incident';
 import { readStorage, STORAGE_KEYS, writeStorage } from '../utils/storage';
 
 function readModeParam(param: string | null): PanicModeType {
-  return param === 'account-hacked' ? 'account-hacked' : 'lost-phone';
+  if (param === 'account-hacked') return 'account-hacked';
+  if (param === 'threatening') return 'threatening';
+  return 'lost-phone';
 }
 
 export default function PanicMode() {
@@ -77,7 +79,7 @@ export default function PanicMode() {
           <div
             role="tablist"
             aria-label="Emergency type"
-            className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-white/5"
+            className="grid grid-cols-3 gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-white/5"
           >
             <button
               type="button"
@@ -85,13 +87,13 @@ export default function PanicMode() {
               aria-selected={mode === 'lost-phone'}
               onClick={() => setMode('lost-phone')}
               className={[
-                'flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition',
+                'flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] font-bold transition sm:flex-row sm:gap-1.5',
                 mode === 'lost-phone'
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-white/15 dark:text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
               ].join(' ')}
             >
-              <Smartphone className="h-4 w-4" />
+              <Smartphone className="h-4 w-4 shrink-0" />
               <span>Lost Phone</span>
             </button>
             <button
@@ -100,14 +102,29 @@ export default function PanicMode() {
               aria-selected={mode === 'account-hacked'}
               onClick={() => setMode('account-hacked')}
               className={[
-                'flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition',
+                'flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] font-bold transition sm:flex-row sm:gap-1.5',
                 mode === 'account-hacked'
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-white/15 dark:text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
               ].join(' ')}
             >
-              <UserX className="h-4 w-4" />
-              <span>Account Hacked</span>
+              <UserX className="h-4 w-4 shrink-0" />
+              <span>Hacked</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'threatening'}
+              onClick={() => setMode('threatening')}
+              className={[
+                'flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] font-bold transition sm:flex-row sm:gap-1.5',
+                mode === 'threatening'
+                  ? 'bg-red-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
+              ].join(' ')}
+            >
+              <ShieldAlert className="h-4 w-4 shrink-0" />
+              <span>Threatened</span>
             </button>
           </div>
 
