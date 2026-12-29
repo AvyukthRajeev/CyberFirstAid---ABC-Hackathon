@@ -121,6 +121,8 @@ body,
 }
 
 /* Navbar, footer & mobile dock — translucent glass */
+html.dark nav,
+html.dark footer,
 .dark nav,
 .dark footer {
   background-color: rgba(16, 37, 54, 0.56) !important;
@@ -129,8 +131,8 @@ body,
   -webkit-backdrop-filter: blur(10px) !important;
 }
 
-nav,
-footer {
+html:not(.dark) nav,
+html:not(.dark) footer {
   background-color: rgba(255, 255, 255, 0.58) !important;
   border-color: rgba(220, 229, 235, 0.85) !important;
   backdrop-filter: blur(10px) !important;

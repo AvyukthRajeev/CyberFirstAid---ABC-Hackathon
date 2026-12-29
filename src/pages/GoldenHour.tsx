@@ -15,7 +15,6 @@ import {
   Image as ImageIcon,
   Info,
   Loader2,
-  Maximize2,
   PackageCheck,
   PhoneCall,
   Printer,
@@ -29,7 +28,6 @@ import {
   Trash2,
   Upload,
   Users,
-  X,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { LoadingCard } from '../components/LoadingCard';
@@ -59,7 +57,6 @@ import {
   build1930CallScript,
   buildEvidenceReportText,
   formatCurrencyInr,
-  formatReadableDateTime,
 } from '../utils/reportBuilder';
 import { readStorage, STORAGE_KEYS, writeStorage } from '../utils/storage';
 
@@ -143,7 +140,6 @@ export default function GoldenHour() {
   const [state, setState] = useState<GoldenHourState>(createInitialState);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [confirmReset, setConfirmReset] = useState(false);
-  const [onCallOpen, setOnCallOpen] = useState(false);
 
   // SMS parser state
   const [isParsingSms, setIsParsingSms] = useState(false);
@@ -539,14 +535,6 @@ export default function GoldenHour() {
         subtitle="Stay calm. Do these steps one by one."
         right={
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setOnCallOpen(true)}
-              className="hidden h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 shadow-xs transition hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-white sm:inline-flex"
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-              <span>On-Call Mode</span>
-            </button>
             <span
               className={[
                 'inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-bold tabular-nums',
@@ -794,16 +782,8 @@ export default function GoldenHour() {
                   window.location.href = 'tel:1930';
                 }}
               />
-              <div className="flex w-full items-center justify-between px-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <div className="flex w-full items-center justify-center px-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 <span>National Cyber Crime Helpline · Free 24×7</span>
-                <button
-                  type="button"
-                  onClick={() => setOnCallOpen(true)}
-                  className="inline-flex items-center gap-1 font-bold text-slate-900 underline underline-offset-2 dark:text-white"
-                >
-                  <Maximize2 className="h-3 w-3" />
-                  <span>On-Call Mode</span>
-                </button>
               </div>
             </div>
           </section>
@@ -1749,106 +1729,6 @@ export default function GoldenHour() {
           </Link>
         </div>
       </main>
-
-      {/* Guided On-Call Mode Full-Screen High-Contrast Overlay */}
-      {onCallOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="On-Call Reading Mode"
-          className="fixed inset-0 z-50 flex flex-col bg-[#0B0F17] p-5 text-white sm:p-8"
-        >
-          <div className="mx-auto flex w-full max-w-2xl items-center justify-between border-b border-white/15 pb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="h-3 w-3 rounded-full bg-red-500 animate-pulse-soft" />
-              <span className="text-sm font-extrabold uppercase tracking-wider text-red-400">
-                On-Call Reading Mode · 1930
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOnCallOpen(false)}
-              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white hover:bg-white/20"
-            >
-              <X className="h-4 w-4" />
-              <span>Close</span>
-            </button>
-          </div>
-
-          <div className="mx-auto mt-6 flex w-full max-w-2xl flex-1 flex-col gap-4 overflow-y-auto pb-8">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Read these details clearly to the operator:
-            </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
-                <p className="text-xs font-bold uppercase text-slate-400">Amount Lost</p>
-                <p className="mt-1 font-mono text-3xl font-extrabold text-amber-400">
-                  {formatCurrencyInr(state.evidence.amount)}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
-                <p className="text-xs font-bold uppercase text-slate-400">Your Bank</p>
-                <p className="mt-1 text-2xl font-extrabold text-white">
-                  {state.evidence.bank || '—'}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:col-span-2">
-                <p className="text-xs font-bold uppercase text-slate-400">UTR / Transaction ID</p>
-                <p className="mt-1 break-all font-mono text-3xl font-extrabold tracking-wider text-white">
-                  {state.evidence.utr || '—'}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:col-span-2">
-                <p className="text-xs font-bold uppercase text-slate-400">Paid to (UPI ID)</p>
-                <p className="mt-1 break-all font-mono text-2xl font-bold text-sky-300">
-                  {state.evidence.beneficiaryUpi || '—'}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:col-span-2">
-                <p className="text-xs font-bold uppercase text-slate-400">Date & Time</p>
-                <p className="mt-1 text-xl font-bold text-white">
-                  {formatReadableDateTime(state.evidence.dateTime)}
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
-              <label
-                htmlFor="oncall-ack"
-                className="block text-xs font-bold uppercase text-emerald-400"
-              >
-                Write down your 1930 Complaint / Ack Number here:
-              </label>
-              <input
-                id="oncall-ack"
-                type="text"
-                value={state.ackNumber ?? ''}
-                onChange={(e) => setState((prev) => ({ ...prev, ackNumber: e.target.value }))}
-                placeholder="Type number given on the call…"
-                className="mt-2 min-h-[54px] w-full rounded-xl border border-white/20 bg-[#0B0F17] px-4 font-mono text-xl font-bold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
-              />
-            </div>
-
-            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => handleCopyText(callSummary, 'summary')}
-                className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-white px-4 text-sm font-extrabold text-slate-900"
-              >
-                <ClipboardCopy className="h-4 w-4" />
-                <span>{copiedTarget === 'summary' ? 'Copied!' : 'Copy full script'}</span>
-              </button>
-              <a
-                href="tel:1930"
-                className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-red-600 px-4 text-sm font-extrabold text-white"
-              >
-                <PhoneCall className="h-4 w-4" />
-                <span>Dial 1930</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
