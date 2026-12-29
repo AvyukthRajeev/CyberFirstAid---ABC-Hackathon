@@ -552,33 +552,40 @@ export default function GoldenHour() {
         }
       />
 
-      {/* Top one-tap emergency call strip (help before form filling) */}
+      {/* Top one-tap emergency call strip (1930 + top 5 banks) */}
       <div className="no-print px-4 pt-3 md:px-6">
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-red-200/80 bg-red-50/80 p-2 dark:border-red-500/35 dark:bg-red-950/35">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-red-200/80 bg-red-50/80 p-2.5 dark:border-red-500/35 dark:bg-red-950/35">
           <a
             href="tel:1930"
-            className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-xs font-extrabold text-white shadow-xs transition hover:bg-red-700 active:scale-[0.98] sm:flex-none sm:text-sm"
+            className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-xs font-extrabold text-white shadow-xs transition hover:bg-red-700 active:scale-[0.98] sm:text-sm"
           >
             <PhoneCall className="h-4 w-4 shrink-0" />
             <span>Call 1930 (Free · 24×7)</span>
           </a>
-          {selectedBank?.fraudHelpline ? (
-            <a
-              href={`tel:${selectedBank.fraudHelpline.replace(/[^0-9+]/g, '')}`}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-4 text-xs font-bold text-red-900 transition hover:bg-red-50 active:scale-[0.98] dark:border-red-400/35 dark:bg-white/10 dark:text-red-100 sm:flex-none"
-            >
-              <PhoneCall className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Call {selectedBank.name}</span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={() => scrollToStep('gh-step-3')}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white/80 px-3 text-xs font-bold text-red-900 transition hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-red-100 sm:flex-none"
-            >
-              <span>Bank fraud numbers</span>
-            </button>
-          )}
+
+          {INDIAN_BANKS.filter((b) => !b.isAppOnly)
+            .slice(0, 5)
+            .map((bank) => {
+              const isSelected = selectedBank?.name === bank.name;
+              return (
+                <a
+                  key={bank.name}
+                  href={`tel:${bank.fraudHelpline}`}
+                  className={[
+                    'inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition active:scale-[0.98]',
+                    isSelected
+                      ? 'border-red-500 bg-white text-red-700 shadow-xs dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-200'
+                      : 'border-slate-200 bg-white/85 text-slate-800 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10',
+                  ].join(' ')}
+                >
+                  <PhoneCall className="h-3 w-3 shrink-0 opacity-75" />
+                  <span>{bank.shortName}</span>
+                  <span className="hidden font-mono text-[10.5px] opacity-75 xl:inline">
+                    {bank.displayHelpline}
+                  </span>
+                </a>
+              );
+            })}
         </div>
       </div>
 

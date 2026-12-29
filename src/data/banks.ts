@@ -31,10 +31,24 @@ export const INDIAN_BANKS: BankInfo[] = [
   },
   {
     name: 'Axis Bank',
-    shortName: 'Axis Bank',
+    shortName: 'Axis',
     fraudHelpline: '18001035577',
     displayHelpline: '1800 103 5577',
     keywords: ['axis', 'axisbk', 'axisbank'],
+  },
+  {
+    name: 'Punjab National Bank',
+    shortName: 'PNB',
+    fraudHelpline: '18001800',
+    displayHelpline: '1800 1800',
+    keywords: ['pnb', 'punjab national', 'pnbone'],
+  },
+  {
+    name: 'Kotak Mahindra Bank',
+    shortName: 'Kotak',
+    fraudHelpline: '18002090000',
+    displayHelpline: '1800 209 0000',
+    keywords: ['kotak', 'kotak811', 'kmbl'],
   },
   {
     name: 'Paytm',
