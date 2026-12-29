@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
+import { useLanguage } from '../context/LanguageContext';
 import { SAMPLE_SCAM_MESSAGES } from '../data/samples';
 import { runScamXRay } from '../services/api';
 import type { ScamAnalysisResult, ScamFlag } from '../types/incident';
@@ -120,6 +121,7 @@ function ScamXRaySkeleton() {
 }
 
 export default function ScamXRay() {
+  const { t } = useLanguage();
   const [textInput, setTextInput] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -211,8 +213,8 @@ export default function ScamXRay() {
   return (
     <div className="flex flex-1 flex-col">
       <PageHeader
-        title="Scam X-Ray"
-        subtitle="See the warning signs hidden in a message."
+        title={t.sxTitle}
+        subtitle={t.sxSub}
       />
 
       <main className="grid flex-1 grid-cols-1 items-start gap-5 px-4 pt-4 pb-10 md:px-6 md:pt-5 lg:grid-cols-12 lg:gap-6">
@@ -248,7 +250,7 @@ export default function ScamXRay() {
                 if (errorMsg) setErrorMsg(null);
               }}
               rows={6}
-              placeholder="Paste the suspicious SMS or email"
+              placeholder={t.sxPlaceholder}
               className="mt-3 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#0B0F17] dark:text-white dark:focus:border-sky-400"
             />
 
@@ -284,12 +286,12 @@ export default function ScamXRay() {
               {isAnalyzing ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" />
-                  <span>Checking for warning signs…</span>
+                  <span>{t.sxAnalyzing}</span>
                 </>
               ) : (
                 <>
                   <ScanSearch className="h-5 w-5" />
-                  <span>Analyze</span>
+                  <span>{t.sxAnalyze}</span>
                 </>
               )}
             </button>

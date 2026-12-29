@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { PANIC_CHECKLISTS, TELECOM_HELPLINES } from '../data/panicChecklists';
+import { useLanguage } from '../context/LanguageContext';
 import type { PanicModeType } from '../types/incident';
 import { readStorage, STORAGE_KEYS, writeStorage } from '../utils/storage';
 
@@ -22,6 +23,7 @@ function readModeParam(param: string | null): PanicModeType {
 }
 
 export default function PanicMode() {
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const mode = readModeParam(searchParams.get('mode'));
 
@@ -53,14 +55,26 @@ export default function PanicMode() {
   };
 
   const current = PANIC_CHECKLISTS[mode];
+  const localizedTitle =
+    mode === 'lost-phone'
+      ? t.pmLostTitle
+      : mode === 'account-hacked'
+      ? t.pmHackedTitle
+      : t.pmThreatTitle;
+  const localizedSubtitle =
+    mode === 'lost-phone'
+      ? t.pmLostSub
+      : mode === 'account-hacked'
+      ? t.pmHackedSub
+      : t.pmThreatSub;
   const doneCount = current.steps.filter((s) => checkedMap[s.id]).length;
   const pct = Math.round((doneCount / current.steps.length) * 100);
 
   return (
     <div className="flex flex-1 flex-col">
       <PageHeader
-        title={current.title}
-        subtitle={current.subtitle}
+        title={localizedTitle}
+        subtitle={localizedSubtitle}
         right={
           <button
             type="button"
@@ -68,7 +82,7 @@ export default function PanicMode() {
             className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset</span>
+            <span>{t.pmReset}</span>
           </button>
         }
       />
@@ -94,7 +108,7 @@ export default function PanicMode() {
               ].join(' ')}
             >
               <Smartphone className="h-4 w-4 shrink-0" />
-              <span>Lost Phone</span>
+              <span>{t.pmTabLost}</span>
             </button>
             <button
               type="button"
@@ -109,7 +123,7 @@ export default function PanicMode() {
               ].join(' ')}
             >
               <UserX className="h-4 w-4 shrink-0" />
-              <span>Hacked</span>
+              <span>{t.pmTabHacked}</span>
             </button>
             <button
               type="button"
@@ -124,7 +138,7 @@ export default function PanicMode() {
               ].join(' ')}
             >
               <ShieldAlert className="h-4 w-4 shrink-0" />
-              <span>Threatened</span>
+              <span>{t.pmTabThreat}</span>
             </button>
           </div>
 
@@ -134,8 +148,8 @@ export default function PanicMode() {
                 <ShieldAlert className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{current.title}</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{current.subtitle}</p>
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{localizedTitle}</h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{localizedSubtitle}</p>
               </div>
             </div>
 

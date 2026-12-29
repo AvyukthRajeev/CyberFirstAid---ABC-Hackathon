@@ -24,6 +24,37 @@ interface UiCopy {
   cardThreatSub: string;
   lostMoneyFooter: string;
   blastLink: string;
+  // Golden Hour
+  ghTitle: string;
+  ghSub: string;
+  ghStepDetails: string;
+  ghStepProof: string;
+  ghStepReport: string;
+  ghStepLockdown: string;
+  ghShowAll: string;
+  ghStepView: string;
+  ghCall1930: string;
+  // Panic Mode
+  pmLostTitle: string;
+  pmLostSub: string;
+  pmHackedTitle: string;
+  pmHackedSub: string;
+  pmThreatTitle: string;
+  pmThreatSub: string;
+  pmTabLost: string;
+  pmTabHacked: string;
+  pmTabThreat: string;
+  pmReset: string;
+  // Scam X-Ray
+  sxTitle: string;
+  sxSub: string;
+  sxAnalyze: string;
+  sxAnalyzing: string;
+  sxPlaceholder: string;
+  // Blast Radius
+  brTitle: string;
+  brSub: string;
+  brReset: string;
 }
 
 const COPY: Record<LangCode, UiCopy> = {
@@ -48,6 +79,33 @@ const COPY: Record<LangCode, UiCopy> = {
     cardThreatSub: 'Digital arrest or sextortion help',
     lostMoneyFooter: 'Call 1930 now',
     blastLink: 'Check your risk',
+    ghTitle: 'Golden Hour Protocol',
+    ghSub: 'Stay calm. Do these steps one by one.',
+    ghStepDetails: 'Details',
+    ghStepProof: 'Proof',
+    ghStepReport: 'Report',
+    ghStepLockdown: 'Lockdown',
+    ghShowAll: 'Show all steps',
+    ghStepView: 'Step-by-step view',
+    ghCall1930: 'Call 1930 (Free · 24×7)',
+    pmLostTitle: 'Phone lost or stolen?',
+    pmLostSub: 'Lock it before someone uses it.',
+    pmHackedTitle: 'Account hacked?',
+    pmHackedSub: 'Take back control.',
+    pmThreatTitle: 'Someone is threatening me',
+    pmThreatSub: 'Digital arrest, fake police calls, or sextortion — you are NOT in trouble.',
+    pmTabLost: 'Lost Phone',
+    pmTabHacked: 'Hacked',
+    pmTabThreat: 'Threatened',
+    pmReset: 'Reset',
+    sxTitle: 'Scam X-Ray',
+    sxSub: 'See the warning signs hidden in a message.',
+    sxAnalyze: 'Analyze message',
+    sxAnalyzing: 'Checking for warning signs…',
+    sxPlaceholder: 'Paste the suspicious SMS, WhatsApp, or email here',
+    brTitle: 'What’s on your phone?',
+    brSub: 'Select what you use. We will tell you what to lock first.',
+    brReset: 'Reset',
   },
   hi: {
     tagline: 'साइबर घटनाओं के लिए प्राथमिक उपचार',
@@ -59,17 +117,44 @@ const COPY: Record<LangCode, UiCopy> = {
     navScan: 'स्कैम एक्स-रे',
     navLock: 'ब्लास्ट रेडियस',
     cardPaidTitle: 'मैंने स्कैमर को पैसे दिए',
-    cardPaidSub: 'अभी गोल्डन आवर शुरू करें',
+    cardPaidSub: 'अभी 60 मिनट की गाइड शुरू करें',
     cardHackedTitle: 'अकाउंट हैक हो गया',
     cardHackedSub: 'नियंत्रण वापस लें',
     cardLostTitle: 'फोन खो गया / चोरी हुआ',
-    cardLostSub: 'किसी के उपयोग से पहले लॉक करें',
+    cardLostSub: 'सिम और फोन तुरंत लॉक करें',
     cardScamTitle: 'संदिग्ध संदेश',
     cardScamSub: 'क्लिक करने से पहले जांचें',
     cardThreatTitle: 'कोई मुझे धमका रहा है',
     cardThreatSub: 'डिजिटल अरेस्ट या ब्लैकमेल मदद',
-    lostMoneyFooter: 'पैसे कट गए? अभी 1930 पर कॉल करें।',
-    blastLink: 'आपके फोन में क्या है?',
+    lostMoneyFooter: 'अभी 1930 पर कॉल करें',
+    blastLink: 'जोखिम जांचें',
+    ghTitle: 'गोल्डन आवर प्रोटोकॉल',
+    ghSub: 'शांत रहें। ये कदम एक-एक करके करें।',
+    ghStepDetails: 'विवरण',
+    ghStepProof: 'सबूत',
+    ghStepReport: 'रिपोर्ट',
+    ghStepLockdown: 'लॉकडाउन',
+    ghShowAll: 'सभी कदम दिखाएं',
+    ghStepView: 'स्टेप-बाय-स्टेप देखें',
+    ghCall1930: '1930 पर कॉल करें (मुफ्त · 24×7)',
+    pmLostTitle: 'फोन खो गया या चोरी हो गया?',
+    pmLostSub: 'किसी के इस्तेमाल करने से पहले इसे लॉक करें।',
+    pmHackedTitle: 'अकाउंट हैक हो गया?',
+    pmHackedSub: 'नियंत्रण वापस लें।',
+    pmThreatTitle: 'कोई मुझे धमका रहा है',
+    pmThreatSub: 'डिजिटल अरेस्ट या ब्लैकमेल — आप किसी मुसीबत में नहीं हैं।',
+    pmTabLost: 'खोया फोन',
+    pmTabHacked: 'हैक हुआ',
+    pmTabThreat: 'धमकी',
+    pmReset: 'रीसेट',
+    sxTitle: 'स्कैम एक्स-रे',
+    sxSub: 'संदेश में छिपे खतरे के संकेत देखें।',
+    sxAnalyze: 'संदेश जांचें',
+    sxAnalyzing: 'खतरे के संकेत जांच रहे हैं…',
+    sxPlaceholder: 'संदिग्ध SMS, व्हाट्सऐप या ईमेल यहाँ पेस्ट करें',
+    brTitle: 'आपके फोन में क्या है?',
+    brSub: 'जो ऐप आप उपयोग करते हैं उन्हें चुनें। हम बताएंगे पहले क्या लॉक करें।',
+    brReset: 'रीसेट',
   },
   kn: {
     tagline: 'ಸೈಬರ್ ಘಟನೆಗಳಿಗೆ ಪ್ರಥಮ ಚಿಕಿತ್ಸೆ',
@@ -81,17 +166,44 @@ const COPY: Record<LangCode, UiCopy> = {
     navScan: 'ಸ್ಕ್ಯಾಮ್ ಎಕ್ಸ್-ರೇ',
     navLock: 'ಬ್ಲಾಸ್ಟ್ ರೇಡಿಯಸ್',
     cardPaidTitle: 'ಸ್ಕ್ಯಾಮರ್‌ಗೆ ಹಣ ಕಳುಹಿಸಿದ್ದೇನೆ',
-    cardPaidSub: 'ಈಗಲೇ ಗೋಲ್ಡನ್ ಅವರ್ ಪ್ರಾರಂಭಿಸಿ',
+    cardPaidSub: 'ಈಗಲೇ 60 ನಿಮಿಷದ ಮಾರ್ಗದರ್ಶಿ ಪ್ರಾರಂಭಿಸಿ',
     cardHackedTitle: 'ಖಾತೆ ಹ್ಯಾಕ್ ಆಗಿದೆ',
     cardHackedSub: 'ನಿಯಂತ್ರಣ ಮರಳಿ ಪಡೆಯಿರಿ',
     cardLostTitle: 'ಫೋನ್ ಕಳೆದಿದೆ / ಕಳವಾಗಿದೆ',
-    cardLostSub: 'ಬೇರೆಯವರು ಬಳಸುವ ಮುನ್ನ ಲಾಕ್ ಮಾಡಿ',
+    cardLostSub: 'ಸಿಮ್ ಮತ್ತು ಫೋನ್ ತಕ್ಷಣ ಲಾಕ್ ಮಾಡಿ',
     cardScamTitle: 'ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶ',
     cardScamSub: 'ಕ್ಲಿಕ್ ಮಾಡುವ ಮುನ್ನ ಪರಿಶೀಲಿಸಿ',
     cardThreatTitle: 'ಯಾರೋ ನನಗೆ ಬೆದರಿಕೆ ಹಾಕುತ್ತಿದ್ದಾರೆ',
     cardThreatSub: 'ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್ ಅಥವಾ ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್ ಸಹಾಯ',
-    lostMoneyFooter: 'ಹಣ ಕಳೆದಿದೆಯೇ? ಈಗಲೇ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
-    blastLink: 'ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಏನಿದೆ?',
+    lostMoneyFooter: 'ಈಗಲೇ 1930 ಗೆ ಕರೆ ಮಾಡಿ',
+    blastLink: 'ಅಪಾಯ ಪರಿಶೀಲಿಸಿ',
+    ghTitle: 'ಗೋಲ್ಡನ್ ಅವರ್ ಪ್ರೋಟೋಕಾಲ್',
+    ghSub: 'ಶಾಂತವಾಗಿರಿ. ಈ ಹಂತಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಮಾಡಿ.',
+    ghStepDetails: 'ವಿವರಗಳು',
+    ghStepProof: 'ಸಾಕ್ಷ್ಯ',
+    ghStepReport: 'ವರದಿ',
+    ghStepLockdown: 'ಲಾಕ್‌ಡೌನ್',
+    ghShowAll: 'ಎಲ್ಲಾ ಹಂತಗಳನ್ನು ತೋರಿಸಿ',
+    ghStepView: 'ಹಂತ-ಹಂತದ ನೋಟ',
+    ghCall1930: '1930 ಗೆ ಕರೆ ಮಾಡಿ (ಉಚಿತ · 24×7)',
+    pmLostTitle: 'ಫೋನ್ ಕಳೆದಿದೆ ಅಥವಾ ಕಳವಾಗಿದೆ?',
+    pmLostSub: 'ಬೇರೆಯವರು ಬಳಸುವ ಮುನ್ನ ಲಾಕ್ ಮಾಡಿ.',
+    pmHackedTitle: 'ಖಾತೆ ಹ್ಯಾಕ್ ಆಗಿದೆ?',
+    pmHackedSub: 'ನಿಯಂತ್ರಣ ಮರಳಿ ಪಡೆಯಿರಿ.',
+    pmThreatTitle: 'ಯಾರೋ ನನಗೆ ಬೆದರಿಕೆ ಹಾಕುತ್ತಿದ್ದಾರೆ',
+    pmThreatSub: 'ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್ ಅಥವಾ ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್ — ನೀವು ಯಾವುದೇ ತೊಂದರೆಯಲ್ಲಿಲ್ಲ.',
+    pmTabLost: 'ಕಳೆದ ಫೋನ್',
+    pmTabHacked: 'ಹ್ಯಾಕ್ ಆಗಿದೆ',
+    pmTabThreat: 'ಬೆದರಿಕೆ',
+    pmReset: 'ಮರುಹೊಂದಿಸಿ',
+    sxTitle: 'ಸ್ಕ್ಯಾಮ್ ಎಕ್ಸ್-ರೇ',
+    sxSub: 'ಸಂದೇಶದಲ್ಲಿ ಅಡಗಿರುವ ಎಚ್ಚರಿಕೆಯ ಚಿಹ್ನೆಗಳನ್ನು ನೋಡಿ.',
+    sxAnalyze: 'ಸಂದೇಶ ಪರಿಶೀಲಿಸಿ',
+    sxAnalyzing: 'ಎಚ್ಚರಿಕೆಯ ಚಿಹ್ನೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…',
+    sxPlaceholder: 'ಅನುಮಾನಾಸ್ಪದ SMS, ವಾಟ್ಸಾಪ್ ಅಥವಾ ಇಮೇಲ್ ಇಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ',
+    brTitle: 'ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಏನಿದೆ?',
+    brSub: 'ನೀವು ಬಳಸುವ ಆ್ಯಪ್‌ಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಮೊದಲು ಏನನ್ನು ಲಾಕ್ ಮಾಡಬೇಕೆಂದು ನಾವು ತಿಳಿಸುತ್ತೇವೆ.',
+    brReset: 'ಮರುಹೊಂದಿಸಿ',
   },
   ne: {
     tagline: 'साइबर घटनाका लागि प्राथमिक उपचार',
@@ -103,17 +215,44 @@ const COPY: Record<LangCode, UiCopy> = {
     navScan: 'स्क्याम एक्स-रे',
     navLock: 'ब्लास्ट रेडियस',
     cardPaidTitle: 'मैले स्क्यामरलाई पैसा पठाएँ',
-    cardPaidSub: 'अहिले गोल्डेन आवर सुरु गर्नुहोस्',
+    cardPaidSub: 'अहिले ६० मिनेटको गाइड सुरु गर्नुहोस्',
     cardHackedTitle: 'खाता ह्याक भयो',
     cardHackedSub: 'नियन्त्रण फिर्ता लिनुहोस्',
     cardLostTitle: 'फोन हरायो / चोरी भयो',
-    cardLostSub: 'कसैले प्रयोग गर्नुअघि लक गर्नुहोस्',
+    cardLostSub: 'सिम र फोन तुरुन्त लक गर्नुहोस्',
     cardScamTitle: 'शंकास्पद सन्देश',
     cardScamSub: 'क्लिक गर्नुअघि जाँच गर्नुहोस्',
     cardThreatTitle: 'कसैले मलाई धम्क्याइरहेको छ',
     cardThreatSub: 'डिजिटल अरेस्ट वा ब्ल्याकमेल मद्दत',
-    lostMoneyFooter: 'पैसा हरायो? अहिले 1930 मा कल गर्नुहोस्।',
+    lostMoneyFooter: 'अहिले 1930 मा कल गर्नुहोस्',
     blastLink: 'जोखिम जाँच गर्नुहोस्',
+    ghTitle: 'गोल्डेन आवर प्रोटोकल',
+    ghSub: 'शान्त रहनुहोस्। यी चरणहरू एक-एक गरी गर्नुहोस्।',
+    ghStepDetails: 'विवरण',
+    ghStepProof: 'प्रमाण',
+    ghStepReport: 'रिपोर्ट',
+    ghStepLockdown: 'लकडाउन',
+    ghShowAll: 'सबै चरण देखाउनुहोस्',
+    ghStepView: 'चरणबद्ध दृश्य',
+    ghCall1930: '1930 मा कल गर्नुहोस् (निःशुल्क · 24×7)',
+    pmLostTitle: 'फोन हरायो वा चोरी भयो?',
+    pmLostSub: 'कसैले प्रयोग गर्नुअघि लक गर्नुहोस्।',
+    pmHackedTitle: 'खाता ह्याक भयो?',
+    pmHackedSub: 'नियन्त्रण फिर्ता लिनुहोस्।',
+    pmThreatTitle: 'कसैले मलाई धम्क्याइरहेको छ',
+    pmThreatSub: 'डिजिटल अरेस्ट वा ब्ल्याकमेल — तपाईं कुनै समस्यामा हुनुहुन्न।',
+    pmTabLost: 'हराएको फोन',
+    pmTabHacked: 'ह्याक भयो',
+    pmTabThreat: 'धम्की',
+    pmReset: 'रिसेट',
+    sxTitle: 'स्क्याम एक्स-रे',
+    sxSub: 'सन्देशमा लुकेका चेतावनी संकेतहरू हेर्नुहोस्।',
+    sxAnalyze: 'सन्देश जाँच गर्नुहोस्',
+    sxAnalyzing: 'चेतावनी संकेतहरू जाँच हुँदैछ…',
+    sxPlaceholder: 'शंकास्पद SMS, व्हाट्सएप वा इमेल यहाँ पेस्ट गर्नुहोस्',
+    brTitle: 'तपाईंको फोनमा के छ?',
+    brSub: 'तपाईंले प्रयोग गर्ने एपहरू छान्नुहोस्। पहिले के लक गर्ने हामी बताउनेछौं।',
+    brReset: 'रिसेट',
   },
 };
 

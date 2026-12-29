@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { LoadingCard } from '../components/LoadingCard';
+import { useLanguage } from '../context/LanguageContext';
 import AgentGate from '../components/AgentGate';
 import SlideCommit from '../components/SlideCommit';
 import { findBankByName, INDIAN_BANKS } from '../data/banks';
@@ -137,6 +138,7 @@ function formatCountdown(secondsLeft: number): string {
 }
 
 export default function GoldenHour() {
+  const { t } = useLanguage();
   const [state, setState] = useState<GoldenHourState>(createInitialState);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [confirmReset, setConfirmReset] = useState(false);
@@ -531,8 +533,8 @@ export default function GoldenHour() {
   return (
     <div className="flex flex-1 flex-col">
       <PageHeader
-        title="Golden Hour Protocol"
-        subtitle="Stay calm. Do these steps one by one."
+        title={t.ghTitle}
+        subtitle={t.ghSub}
         right={
           <div className="flex items-center gap-1.5">
             <span
@@ -560,7 +562,7 @@ export default function GoldenHour() {
             className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-xs font-extrabold text-white shadow-xs transition hover:bg-red-700 active:scale-[0.98] sm:text-sm"
           >
             <PhoneCall className="h-4 w-4 shrink-0" />
-            <span>Call 1930 (Free · 24×7)</span>
+            <span>{t.ghCall1930}</span>
           </a>
 
           {INDIAN_BANKS.filter((b) => !b.isAppOnly)
@@ -626,7 +628,15 @@ export default function GoldenHour() {
                   >
                     {isComplete ? <Check className="h-3 w-3 stroke-[3]" /> : step.num}
                   </span>
-                  <span className="truncate">{step.label}</span>
+                  <span className="truncate">
+                    {step.id === 'gh-step-1'
+                      ? t.ghStepDetails
+                      : step.id === 'gh-step-2'
+                      ? t.ghStepProof
+                      : step.id === 'gh-step-3'
+                      ? t.ghStepReport
+                      : t.ghStepLockdown}
+                  </span>
                 </button>
               );
             })}
@@ -636,7 +646,7 @@ export default function GoldenHour() {
             onClick={() => setShowAllSteps((prev) => !prev)}
             className="shrink-0 self-end rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-600 shadow-xs transition hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 sm:self-auto"
           >
-            {showAllSteps ? 'Step-by-step view' : 'Show all steps'}
+            {showAllSteps ? t.ghStepView : t.ghShowAll}
           </button>
         </div>
       </div>

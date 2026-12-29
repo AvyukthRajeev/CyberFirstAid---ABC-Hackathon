@@ -15,6 +15,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
+import { useLanguage } from '../context/LanguageContext';
 import { readStorage, writeStorage } from '../utils/storage';
 
 const BLAST_STORAGE_KEY = 'cfa.blastRadius.v2';
@@ -93,6 +94,7 @@ interface SavedBlastV2 {
 }
 
 export default function BlastRadius() {
+  const { t } = useLanguage();
   const [state, setState] = useState<SavedBlastV2>(() =>
     readStorage<SavedBlastV2>(BLAST_STORAGE_KEY, {
       selectedIds: ['sim', 'banking', 'upi', 'email', 'whatsapp'],
@@ -148,8 +150,8 @@ export default function BlastRadius() {
   return (
     <div className="flex flex-1 flex-col">
       <PageHeader
-        title="What’s on your phone?"
-        subtitle="Select what you use. We will tell you what to lock first."
+        title={t.brTitle}
+        subtitle={t.brSub}
         right={
           <button
             type="button"
@@ -157,7 +159,7 @@ export default function BlastRadius() {
             className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset</span>
+            <span>{t.brReset}</span>
           </button>
         }
       />
