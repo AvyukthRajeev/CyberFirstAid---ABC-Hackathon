@@ -79,7 +79,18 @@ export default function Home() {
   ];
 
   return (
-    <div className="flex flex-1 flex-col px-5 pt-6 pb-8 md:px-6 md:pt-12 md:pb-14">
+    <div className="flex flex-1 flex-col px-5 pt-6 pb-8 md:px-6 md:pt-10 md:pb-14">
+      {/* Centered SOS / Panic Button focal point */}
+      <div className="mb-7 flex w-full justify-center md:mb-10">
+        <div className="w-full max-w-[340px]">
+          <SosPanicButton
+            label="SOS · PANIC BUTTON"
+            sublabel="Start Golden Hour immediately"
+            onTrigger={() => navigate('/golden-hour')}
+          />
+        </div>
+      </div>
+
       <div className="grid flex-1 grid-cols-1 gap-7 lg:grid-cols-12 lg:items-center lg:gap-12">
         {/* Left: Brand / Hero / Quick helpline */}
         <header className="flex flex-col lg:col-span-5">
@@ -148,15 +159,6 @@ export default function Home() {
             Official help is always 1930 and cybercrime.gov.in. We help you report faster, save
             proof, and lock down your accounts.
           </p>
-
-          {/* Tactile SOS / Panic Button with physical push-down + ripple animation */}
-          <div className="mt-5 w-full max-w-[340px]">
-            <SosPanicButton
-              label="SOS · PANIC BUTTON"
-              sublabel="Start Golden Hour immediately"
-              onTrigger={() => navigate('/golden-hour')}
-            />
-          </div>
 
           {activeTimer && (
             <Link
