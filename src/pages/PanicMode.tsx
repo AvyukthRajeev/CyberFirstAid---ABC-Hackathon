@@ -235,7 +235,7 @@ export default function PanicMode() {
                         ? 'border-teal-700 bg-teal-700 text-white'
                         : isCritical
                         ? 'border-amber-400 bg-amber-100 text-amber-900'
-                        : 'border-slate-300 bg-slate-50 text-slate-800',
+                        : 'border-slate-300 bg-slate-100 text-slate-900 dark:border-white/25 dark:bg-white/15 dark:text-white',
                     ].join(' ')}
                   >
                     {done ? <Check className="h-4 w-4 stroke-[3]" /> : index + 1}
