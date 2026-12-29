@@ -14,7 +14,7 @@ import { type ChatMessage, sendChatMessage } from '../services/api';
 import { readStorage, writeStorage } from '../utils/storage';
 
 const CHAT_STORAGE_KEY = 'cfa.supportChat.v1';
-const MAX_INPUT_LEN = 1500;
+const MAX_INPUT_LEN = 800;
 
 interface DisplayMessage extends ChatMessage {
   id: string;
@@ -123,6 +123,7 @@ export function SupportChatWidget() {
 
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const lastSentRef = useRef<{ text: string; at: number }>({ text: '', at: 0 });
 
   useEffect(() => {
     writeStorage(CHAT_STORAGE_KEY, messages.slice(-14));
@@ -139,8 +140,13 @@ export function SupportChatWidget() {
     const text = raw.trim().slice(0, MAX_INPUT_LEN);
     if (!text || isSending) return;
 
+    // Prevent accidental duplicate API calls within 3 seconds
+    const now = Date.now();
+    if (lastSentRef.current.text === text && now - lastSentRef.current.at < 3000) return;
+    lastSentRef.current = { text, at: now };
+
     const userMsg: DisplayMessage = {
-      id: `u-${Date.now()}`,
+      id: `u-${now}`,
       role: 'user',
       content: text,
     };
@@ -152,8 +158,8 @@ export function SupportChatWidget() {
 
     try {
       const apiPayload: ChatMessage[] = nextHistory
-        .filter((m) => m.id !== 'welcome')
-        .slice(-10)
+        .filter((m) => m.id !== 'welcome' && !m.isOfflineFallback)
+        .slice(-6)
         .map((m) => ({ role: m.role, content: m.content }));
 
       const reply = await sendChatMessage(apiPayload);

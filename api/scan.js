@@ -347,6 +347,7 @@ export default async function handler(req, res) {
     generationConfig: {
       responseMimeType: 'application/json',
       responseSchema: RESPONSE_SCHEMA,
+      maxOutputTokens: 350,
     },
   };
 

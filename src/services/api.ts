@@ -121,9 +121,12 @@ export interface ChatMessage {
 }
 
 export async function sendChatMessage(messages: ChatMessage[]): Promise<string> {
-  const safeMessages = messages.slice(-10).map((msg) => ({
+  const safeMessages = messages.slice(-6).map((msg) => ({
     role: msg.role,
-    content: msg.role === 'user' ? maskSensitiveData(msg.content.trim().slice(0, 1500)) : msg.content,
+    content:
+      msg.role === 'user'
+        ? maskSensitiveData(msg.content.trim().slice(0, 800))
+        : msg.content.trim().slice(0, 400),
   }));
 
   const res = await fetch('/api/chat', {
