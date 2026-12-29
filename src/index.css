@@ -187,31 +187,44 @@ html:not(.dark) footer {
   border-color: rgba(8, 127, 121, 0.5) !important;
 }
 
-/* Typography mapped cleanly to Navy + Teal palette */
-.dark h1, .dark h2, .dark h3, .dark [class*='text-[#E6E8EC]'] {
+/* Typography mapped cleanly to Navy + Teal palette (strictly scoped by theme) */
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark [class*='text-[#E6E8EC]'],
+html.dark nav [class*='text-[#1A1D21]'] {
   color: #F2F7FA !important;
 }
-.dark [class*='text-[#969DA8]'], .dark .text-slate-400 {
+html.dark [class*='text-[#969DA8]'],
+html.dark .text-slate-400 {
   color: #9CB2C3 !important;
 }
-h1, h2, h3, [class*='text-[#1A1D21]'] {
+html.dark nav button[aria-label*="mode"] {
+  color: #F4BC62 !important;
+  border-color: rgba(244, 188, 98, 0.35) !important;
+  background-color: rgba(27, 48, 65, 0.65) !important;
+}
+html:not(.dark) h1,
+html:not(.dark) h2,
+html:not(.dark) h3,
+html:not(.dark) [class*='text-[#1A1D21]'] {
   color: #142C40;
 }
-[class*='text-[#5C636E]'] {
+html:not(.dark) [class*='text-[#5C636E]'] {
   color: #526779;
 }
 
 /* Active nav tab & primary teal accent — translucent tint */
-.dark nav a[aria-current="page"],
-.dark nav a.bg-white {
+html.dark nav a[aria-current="page"],
+html.dark nav a.bg-white {
   background-color: rgba(23, 76, 77, 0.62) !important;
   color: #43D9C3 !important;
   border: 1px solid rgba(67, 217, 195, 0.48) !important;
   backdrop-filter: blur(6px) !important;
   -webkit-backdrop-filter: blur(6px) !important;
 }
-nav a[aria-current="page"],
-nav a.bg-white {
+html:not(.dark) nav a[aria-current="page"],
+html:not(.dark) nav a.bg-white {
   background-color: rgba(228, 245, 241, 0.72) !important;
   color: #087F79 !important;
   border: 1px solid rgba(8, 127, 121, 0.35) !important;
