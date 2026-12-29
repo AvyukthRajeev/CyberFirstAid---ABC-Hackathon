@@ -23,6 +23,24 @@ export interface UploadedScreenshot {
   ocrSummary?: string;
 }
 
+export interface ActionLogEntry {
+  id: string;
+  at: number;
+  label: string;
+}
+
+export interface SavedCaseRecord {
+  id: string;
+  savedAt: number;
+  evidence: GoldenHourEvidence;
+  checklist: Record<string, boolean>;
+  ackNumber?: string;
+  bankTicketId?: string;
+  sha256Hash?: string;
+  screenshotName?: string;
+  actionLog: ActionLogEntry[];
+}
+
 export interface GoldenHourState {
   startedAt: number;
   evidence: GoldenHourEvidence;
@@ -32,6 +50,7 @@ export interface GoldenHourState {
   caseSavedAt: number | null;
   ackNumber?: string;
   bankTicketId?: string;
+  actionLog?: ActionLogEntry[];
 }
 
 export interface ParsedSmsResult {

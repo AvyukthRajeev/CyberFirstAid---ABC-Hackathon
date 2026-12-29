@@ -11,20 +11,24 @@ import {
   ExternalLink,
   FileText,
   Fingerprint,
+  History,
   Image as ImageIcon,
   Info,
   Loader2,
   Maximize2,
+  PackageCheck,
   PhoneCall,
   Printer,
   Radar,
   RotateCcw,
+  Save,
   ScanText,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
+  Users,
   X,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
@@ -38,11 +42,18 @@ import {
 } from '../data/samples';
 import { parseSmsMessage } from '../services/api';
 import type {
+  ActionLogEntry,
   GoldenHourEvidence,
   GoldenHourState,
+  SavedCaseRecord,
   UploadedScreenshot,
 } from '../types/incident';
 import { computeSha256Hex } from '../utils/hash';
+import {
+  buildBankFreezeRequest,
+  buildCompletePackageText,
+  buildFamilyShareSummary,
+} from '../utils/casePackage';
 import {
   build1930CallScript,
   buildEvidenceReportText,
@@ -93,10 +104,19 @@ const STEPPER_ITEMS = [
   { id: 'gh-step-4', num: '4', label: 'Lockdown' },
 ];
 
+const CASE_HISTORY_KEY = 'cfa.caseHistory.v1';
+
+function makeLog(label: string): ActionLogEntry {
+  return { id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, at: Date.now(), label };
+}
+
 function createInitialState(): GoldenHourState {
   const existing = readStorage<GoldenHourState | null>(STORAGE_KEYS.goldenHour, null);
   if (existing && typeof existing.startedAt === 'number' && existing.evidence) {
-    return existing;
+    return {
+      ...existing,
+      actionLog: existing.actionLog ?? [makeLog('Golden Hour session resumed')],
+    };
   }
   return {
     startedAt: Date.now(),
@@ -107,6 +127,7 @@ function createInitialState(): GoldenHourState {
     caseSavedAt: null,
     ackNumber: '',
     bankTicketId: '',
+    actionLog: [makeLog('Golden Hour 60:00 countdown started')],
   };
 }
 
@@ -136,7 +157,23 @@ export default function GoldenHour() {
   const [shotError, setShotError] = useState<string | null>(null);
 
   // Copy states
-  const [copiedTarget, setCopiedTarget] = useState<'summary' | 'hash' | 'report' | null>(null);
+  const [copiedTarget, setCopiedTarget] = useState<
+    'summary' | 'hash' | 'report' | 'freeze' | 'package' | 'family' | null
+  >(null);
+  const [caseHistory, setCaseHistory] = useState<SavedCaseRecord[]>(() =>
+    readStorage<SavedCaseRecord[]>(CASE_HISTORY_KEY, [])
+  );
+
+  useEffect(() => {
+    writeStorage(CASE_HISTORY_KEY, caseHistory.slice(0, 12));
+  }, [caseHistory]);
+
+  const appendLog = (label: string) => {
+    setState((prev) => ({
+      ...prev,
+      actionLog: [makeLog(label), ...(prev.actionLog ?? [])].slice(0, 25),
+    }));
+  };
 
   useEffect(() => {
     const saved = writeStorage(STORAGE_KEYS.goldenHour, state);
@@ -176,6 +213,16 @@ export default function GoldenHour() {
     [state.evidence]
   );
 
+  const bankFreezeText = useMemo(
+    () => buildBankFreezeRequest(state.evidence),
+    [state.evidence]
+  );
+
+  const familySummaryText = useMemo(
+    () => buildFamilyShareSummary(state.evidence, state.ackNumber, state.bankTicketId),
+    [state.evidence, state.ackNumber, state.bankTicketId]
+  );
+
   const doneCount = LOCKDOWN_ITEMS.filter((item) => state.checklist[item.id]).length;
   const progressMessage =
     doneCount === 0
@@ -212,12 +259,20 @@ export default function GoldenHour() {
   };
 
   const handleToggleChecklist = (id: string) => {
+    const item = LOCKDOWN_ITEMS.find((i) => i.id === id);
+    const willCheck = !state.checklist[id];
     setState((prev) => ({
       ...prev,
       checklist: {
         ...prev.checklist,
-        [id]: !prev.checklist[id],
+        [id]: willCheck,
       },
+      actionLog: item
+        ? [
+            makeLog(`${willCheck ? 'Completed' : 'Unchecked'}: ${item.title}`),
+            ...(prev.actionLog ?? []),
+          ].slice(0, 25)
+        : prev.actionLog,
     }));
   };
 
@@ -260,6 +315,10 @@ export default function GoldenHour() {
           paymentApp: parsed.paymentApp ?? prev.evidence.paymentApp,
           isSampleData: false,
         },
+        actionLog: [makeLog('Parsed transaction details from SMS'), ...(prev.actionLog ?? [])].slice(
+          0,
+          25
+        ),
       }));
 
       setSmsFeedback({
@@ -310,6 +369,10 @@ export default function GoldenHour() {
       setState((prev) => ({
         ...prev,
         screenshot: uploaded,
+        actionLog: [
+          makeLog(`Evidence secured (${file.name}, SHA-256)`),
+          ...(prev.actionLog ?? []),
+        ].slice(0, 25),
       }));
     } catch {
       setShotError('Could not read that image. Please try another screenshot.');
@@ -320,7 +383,7 @@ export default function GoldenHour() {
 
   const handleCopyText = async (
     text: string,
-    target: 'summary' | 'hash' | 'report'
+    target: 'summary' | 'hash' | 'report' | 'freeze' | 'package' | 'family'
   ) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -333,7 +396,68 @@ export default function GoldenHour() {
       document.body.removeChild(ta);
     }
     setCopiedTarget(target);
+    const labelMap: Record<typeof target, string> = {
+      summary: 'Copied complaint summary for 1930',
+      hash: 'Copied SHA-256 evidence fingerprint',
+      report: 'Copied evidence report',
+      freeze: 'Copied bank freeze request',
+      package: 'Copied Complete Golden Hour Package',
+      family: 'Copied Family Mode update',
+    };
+    appendLog(labelMap[target]);
     window.setTimeout(() => setCopiedTarget(null), 2200);
+  };
+
+  const handleSaveCaseToHistory = () => {
+    const record: SavedCaseRecord = {
+      id: `case-${Date.now()}`,
+      savedAt: Date.now(),
+      evidence: state.evidence,
+      checklist: state.checklist,
+      ackNumber: state.ackNumber,
+      bankTicketId: state.bankTicketId,
+      sha256Hash: state.screenshot?.sha256Hash,
+      screenshotName: state.screenshot?.name,
+      actionLog: state.actionLog ?? [],
+    };
+    setCaseHistory((prev) => [record, ...prev].slice(0, 12));
+    setState((prev) => ({
+      ...prev,
+      caseSavedAt: record.savedAt,
+      actionLog: [makeLog('Saved case snapshot to local history'), ...(prev.actionLog ?? [])].slice(
+        0,
+        25
+      ),
+    }));
+  };
+
+  const handleReopenCase = (record: SavedCaseRecord) => {
+    setState((prev) => ({
+      ...prev,
+      evidence: record.evidence,
+      checklist: record.checklist,
+      ackNumber: record.ackNumber ?? '',
+      bankTicketId: record.bankTicketId ?? '',
+      caseSavedAt: record.savedAt,
+      actionLog: [makeLog('Re-opened saved case from history'), ...record.actionLog].slice(0, 25),
+    }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleShareFamily = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'CyberFirstAid — Family Support Update',
+          text: familySummaryText,
+        });
+        appendLog('Shared Family Mode update');
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    await handleCopyText(familySummaryText, 'family');
   };
 
   const handleDownloadTxt = () => {
@@ -1183,7 +1307,162 @@ export default function GoldenHour() {
               <span>Also file at cybercrime.gov.in</span>
               <ExternalLink className="h-4 w-4 text-slate-500" />
             </a>
+
+            {/* Pre-filled Bank Freeze Request */}
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                  Pre-filled bank freeze request
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(bankFreezeText, 'freeze')}
+                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900"
+                >
+                  {copiedTarget === 'freeze' ? 'Copied' : 'Copy freeze email'}
+                </button>
+              </div>
+              <pre className="mt-2 max-h-36 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-3 font-mono text-[11px] leading-relaxed text-slate-700 dark:border-white/10 dark:bg-[#0B0F17] dark:text-slate-300">
+                {bankFreezeText}
+              </pre>
+            </div>
+
+            {/* Complete Package + Family Mode + Save Case */}
+            <div className="no-print mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopyText(
+                    buildCompletePackageText({
+                      evidence: state.evidence,
+                      screenshot: state.screenshot,
+                      checklistDone: doneCount,
+                      checklistTotal: LOCKDOWN_ITEMS.length,
+                      ackNumber: state.ackNumber,
+                      bankTicketId: state.bankTicketId,
+                      actionLog: state.actionLog ?? [],
+                    }),
+                    'package'
+                  )
+                }
+                className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-extrabold text-white transition hover:bg-teal-800 active:scale-[0.98]"
+              >
+                <PackageCheck className="h-4 w-4 shrink-0" />
+                <span>
+                  {copiedTarget === 'package' ? 'Package copied!' : 'Complete Package'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleShareFamily()}
+                className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white"
+              >
+                <Users className="h-4 w-4 shrink-0" />
+                <span>{copiedTarget === 'family' ? 'Family copied!' : 'Family Mode'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveCaseToHistory}
+                className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white"
+              >
+                <Save className="h-4 w-4 shrink-0" />
+                <span>Save case</span>
+              </button>
+            </div>
           </section>
+
+          {/* Auto Time-Stamped Action Log */}
+          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <Clock className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+                <span>Session Action Log</span>
+              </h2>
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                {(state.actionLog ?? []).length} events
+              </span>
+            </div>
+            <ul className="mt-2.5 max-h-48 space-y-1.5 overflow-y-auto pr-1">
+              {(state.actionLog ?? []).map((entry) => (
+                <li
+                  key={entry.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs dark:border-white/5 dark:bg-white/5"
+                >
+                  <span className="text-slate-800 dark:text-slate-200">{entry.label}</span>
+                  <span className="shrink-0 font-mono text-[10.5px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                    {new Date(entry.at).toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      second: '2-digit',
+                      hour12: false,
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Local Case History */}
+          {caseHistory.length > 0 && (
+            <section className="no-print rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5">
+              <div className="mb-2.5 flex items-center justify-between">
+                <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                  <History className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+                  <span>Saved Case History (on device)</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setCaseHistory([])}
+                  className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                >
+                  Clear
+                </button>
+              </div>
+              <ul className="space-y-2">
+                {caseHistory.map((rec) => (
+                  <li
+                    key={rec.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-white/10 dark:bg-white/5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-slate-900 dark:text-white">
+                        {formatCurrencyInr(rec.evidence.amount)} · {rec.evidence.bank || 'Bank'}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[10.5px] text-slate-500 dark:text-slate-400">
+                        UTR: {rec.evidence.utr || '—'} ·{' '}
+                        {new Date(rec.savedAt).toLocaleString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleReopenCase(rec)}
+                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white"
+                      >
+                        Open
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopyText(build1930CallScript(rec.evidence), 'summary')
+                        }
+                        className="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* Section 4: Lockdown checklist (mobile placement) */}
           <section

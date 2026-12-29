@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
   ChevronRight,
@@ -17,6 +17,7 @@ import {
 import { readStorage, STORAGE_KEYS } from '../utils/storage';
 import type { GoldenHourState } from '../types/incident';
 import SlideCommit from '../components/SlideCommit';
+import { SosPanicButton } from '../components/SosPanicButton';
 import { useTheme } from '../context/ThemeContext';
 import { LANG_OPTIONS, useLanguage } from '../context/LanguageContext';
 
@@ -47,6 +48,7 @@ function formatActiveTimer(startedAt: number): string | null {
 }
 
 export default function Home() {
+  const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
   const { lang, setLang, t } = useLanguage();
   const savedGolden = readStorage<GoldenHourState | null>(STORAGE_KEYS.goldenHour, null);
@@ -141,6 +143,20 @@ export default function Home() {
           <p className="mt-4 text-[16px] leading-relaxed text-slate-600 dark:text-slate-300 md:text-lg">
             {t.tagline}
           </p>
+
+          <p className="mt-3 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-600 shadow-xs dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+            “We do not replace 1930 or cybercrime.gov.in. We get the victim’s case to them faster
+            and more accurately, protect the evidence, and handle lockdown and follow-up.”
+          </p>
+
+          {/* Tactile SOS / Panic Button with physical push-down + ripple animation */}
+          <div className="mt-5 w-full max-w-[340px]">
+            <SosPanicButton
+              label="SOS · PANIC BUTTON"
+              sublabel="Start Golden Hour immediately"
+              onTrigger={() => navigate('/golden-hour')}
+            />
+          </div>
 
           {activeTimer && (
             <Link
