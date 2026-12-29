@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { LoadingCard } from '../components/LoadingCard';
+import AgentGate from '../components/AgentGate';
 import SlideCommit from '../components/SlideCommit';
 import { findBankByName, INDIAN_BANKS } from '../data/banks';
 import {
@@ -1149,40 +1150,44 @@ export default function GoldenHour() {
                 “{callSummary}”
               </blockquote>
 
-              <div className="no-print mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <button
-                  type="button"
-                  onClick={() => handleCopyText(callSummary, 'summary')}
-                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 text-sm font-bold text-white transition hover:bg-slate-800 active:scale-[0.98] dark:bg-white dark:text-slate-900"
-                >
-                  {copiedTarget === 'summary' ? (
-                    <>
-                      <CheckCircle2 className="h-4 w-4" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <ClipboardCopy className="h-4 w-4" />
-                      <span>Copy summary</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadTxt}
-                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white"
-                >
-                  <Download className="h-4 w-4" />
-                  <span>Download .txt</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white"
-                >
-                  <Printer className="h-4 w-4" />
-                  <span>Print / PDF</span>
-                </button>
+              <div className="no-print mt-3">
+                <AgentGate
+                  title="Export call summary?"
+                  description="Copy, download, or print your ready-to-read 1930 script."
+                  folderColor="#ffbf4a"
+                  accentColor="#0f172a"
+                  secondaryLabel="Copy now"
+                  onSecondary={() => void handleCopyText(callSummary, 'summary')}
+                  options={[
+                    {
+                      id: 'copy',
+                      label: 'Copy',
+                      icon: <ClipboardCopy className="h-3.5 w-3.5 shrink-0" />,
+                      actionLabel: copiedTarget === 'summary' ? 'Copied' : 'Copy summary',
+                      settledTitle: 'Summary copied',
+                      settledDescription: 'Paste it anywhere or read it on your 1930 call.',
+                      onConfirm: () => void handleCopyText(callSummary, 'summary'),
+                    },
+                    {
+                      id: 'txt',
+                      label: '.txt',
+                      icon: <Download className="h-3.5 w-3.5 shrink-0" />,
+                      actionLabel: 'Download .txt',
+                      settledTitle: 'Report downloaded',
+                      settledDescription: 'Saved as a text file on your device.',
+                      onConfirm: handleDownloadTxt,
+                    },
+                    {
+                      id: 'print',
+                      label: 'Print / PDF',
+                      icon: <Printer className="h-3.5 w-3.5 shrink-0" />,
+                      actionLabel: 'Print / PDF',
+                      settledTitle: 'Print dialog opened',
+                      settledDescription: 'Choose "Save as PDF" to keep a clean copy.',
+                      onConfirm: () => window.print(),
+                    },
+                  ]}
+                />
               </div>
             </div>
 
@@ -1328,48 +1333,57 @@ export default function GoldenHour() {
             </div>
 
             {/* Complete Package + Family Mode + Save Case */}
-            <div className="no-print mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <button
-                type="button"
-                onClick={() =>
-                  handleCopyText(
-                    buildCompletePackageText({
-                      evidence: state.evidence,
-                      screenshot: state.screenshot,
-                      checklistDone: doneCount,
-                      checklistTotal: LOCKDOWN_ITEMS.length,
-                      ackNumber: state.ackNumber,
-                      bankTicketId: state.bankTicketId,
-                      actionLog: state.actionLog ?? [],
-                    }),
-                    'package'
-                  )
-                }
-                className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-extrabold text-white transition hover:bg-teal-800 active:scale-[0.98]"
-              >
-                <PackageCheck className="h-4 w-4 shrink-0" />
-                <span>
-                  {copiedTarget === 'package' ? 'Package copied!' : 'Complete Package'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleShareFamily()}
-                className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white"
-              >
-                <Users className="h-4 w-4 shrink-0" />
-                <span>{copiedTarget === 'family' ? 'Family copied!' : 'Family Mode'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSaveCaseToHistory}
-                className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white"
-              >
-                <Save className="h-4 w-4 shrink-0" />
-                <span>Save case</span>
-              </button>
+            <div className="no-print mt-4">
+              <AgentGate
+                title="Save or share your case?"
+                description="Bundle your evidence, send a family update, or save locally."
+                folderColor="#14b8a6"
+                accentColor="#0f766e"
+                secondaryLabel="Save now"
+                onSecondary={handleSaveCaseToHistory}
+                options={[
+                  {
+                    id: 'package',
+                    label: 'Package',
+                    icon: <PackageCheck className="h-3.5 w-3.5 shrink-0" />,
+                    actionLabel:
+                      copiedTarget === 'package' ? 'Package copied!' : 'Complete Package',
+                    settledTitle: 'Package copied',
+                    settledDescription: 'All details, references, and log are ready to paste.',
+                    onConfirm: () =>
+                      void handleCopyText(
+                        buildCompletePackageText({
+                          evidence: state.evidence,
+                          screenshot: state.screenshot,
+                          checklistDone: doneCount,
+                          checklistTotal: LOCKDOWN_ITEMS.length,
+                          ackNumber: state.ackNumber,
+                          bankTicketId: state.bankTicketId,
+                          actionLog: state.actionLog ?? [],
+                        }),
+                        'package'
+                      ),
+                  },
+                  {
+                    id: 'family',
+                    label: 'Family',
+                    icon: <Users className="h-3.5 w-3.5 shrink-0" />,
+                    actionLabel: copiedTarget === 'family' ? 'Family copied!' : 'Family Mode',
+                    settledTitle: 'Family update ready',
+                    settledDescription: 'Share the calm summary with someone you trust.',
+                    onConfirm: () => void handleShareFamily(),
+                  },
+                  {
+                    id: 'save',
+                    label: 'Save',
+                    icon: <Save className="h-3.5 w-3.5 shrink-0" />,
+                    actionLabel: 'Save case',
+                    settledTitle: 'Case saved on device',
+                    settledDescription: 'Stored in your Case History for quick follow-up.',
+                    onConfirm: handleSaveCaseToHistory,
+                  },
+                ]}
+              />
             </div>
           </section>
 
