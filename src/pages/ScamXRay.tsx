@@ -94,6 +94,7 @@ export default function ScamXRay() {
   const [textInput, setTextInput] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [analyzedText, setAnalyzedText] = useState('');
   const [result, setResult] = useState<ScamAnalysisResult | null>(null);
   const [history, setHistory] = useState<ScamAnalysisResult[]>(() =>
     readStorage<ScamAnalysisResult[]>(STORAGE_KEYS.scamHistory, [])
@@ -117,6 +118,7 @@ export default function ScamXRay() {
     setErrorMsg(null);
     setIsAnalyzing(true);
     setResult(null);
+    setAnalyzedText(trimmed);
 
     try {
       const analysis = await runScamXRay(trimmed, 'message');
@@ -167,13 +169,16 @@ export default function ScamXRay() {
               value={textInput}
               maxLength={MAX_MESSAGE_CHARS}
               onChange={(e) => {
-                setTextInput(e.target.value);
+                setTextInput(e.target.value.slice(0, MAX_MESSAGE_CHARS));
                 if (errorMsg) setErrorMsg(null);
               }}
               rows={6}
               placeholder="Paste the suspicious SMS or email"
               className="mt-3 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
             />
+            <div className="mt-1 flex justify-end text-[11px] font-medium text-slate-400">
+              {textInput.length}/{MAX_MESSAGE_CHARS}
+            </div>
 
             <div className="mt-1.5 flex items-center justify-between text-[11px] font-medium text-slate-400">
               <span>Max {MAX_MESSAGE_CHARS.toLocaleString()} characters</span>
