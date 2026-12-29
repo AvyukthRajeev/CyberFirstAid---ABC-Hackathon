@@ -95,7 +95,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Desktop / Laptop glassmorphic top navbar */}
       <nav
         aria-label="Primary navigation"
-        className="no-print sticky top-0 z-40 hidden border-b border-[#E5E5E0]/75 bg-[#F6F6F4]/60 backdrop-blur-md transition-colors dark:border-white/8 dark:bg-[#0F1115]/58 md:block"
+        className="no-print sticky top-0 z-40 hidden border-b border-[#E5E5E0]/70 bg-[#F6F6F4]/42 backdrop-blur-[3px] transition-colors dark:border-white/8 dark:bg-[#0F1115]/42 md:block"
       >
         <div className="mx-auto flex h-[68px] max-w-[1220px] items-center justify-between gap-3 px-6">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
@@ -214,7 +214,7 @@ export function AppShell({ children }: AppShellProps) {
         aria-label="Mobile navigation"
         className="no-print fixed right-3 bottom-3 left-3 z-40 mx-auto max-w-[420px] md:hidden"
       >
-        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-[#E5E5E0]/80 bg-white/65 p-1.5 shadow-lg shadow-black/8 backdrop-blur-md dark:border-white/10 dark:bg-[#171A20]/65 dark:shadow-black/40">
+        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-[#E5E5E0]/75 bg-white/44 p-1.5 shadow-lg shadow-black/8 backdrop-blur-[3px] dark:border-white/10 dark:bg-[#171A20]/46 dark:shadow-black/40">
           {mobileTabs.map(({ to, label, icon: Icon, end, badge }) => (
             <NavLink
               key={to}
@@ -240,7 +240,7 @@ export function AppShell({ children }: AppShellProps) {
       </nav>
 
       {/* Desktop footer */}
-      <footer className="no-print relative z-10 mt-auto hidden border-t border-[#E5E5E0]/75 bg-[#F6F6F4]/58 backdrop-blur-md dark:border-white/8 dark:bg-[#0F1115]/58 md:block">
+      <footer className="no-print relative z-10 mt-auto hidden border-t border-[#E5E5E0]/70 bg-[#F6F6F4]/40 backdrop-blur-[3px] dark:border-white/8 dark:bg-[#0F1115]/42 md:block">
         <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-[#5C636E] dark:text-[#969DA8]">
           <p className="font-medium">
             CyberFirstAid · {t.tagline}. Free 24×7 India Helpline:{' '}

@@ -72,6 +72,27 @@ html.dark,
   );
 }
 
+/* Crisp translucent glass panels across all pages so the 3D Radar stays visible through boxes */
+.print-full :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/88, .bg-white\/85, .bg-white\/82, .bg-white\/80, .bg-white\/70, .bg-white\/66, .bg-white\/60, .bg-white\/58, .bg-slate-50):not(input):not(textarea):not(select):not(button) {
+  background-color: rgba(255, 255, 255, 0.30) !important;
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+}
+
+.print-full :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/88, .bg-white\/85, .bg-white\/82, .bg-white\/80, .bg-white\/70, .bg-white\/66, .bg-white\/60, .bg-white\/58, .bg-slate-50):not(input):not(textarea):not(select):not(button):hover {
+  background-color: rgba(255, 255, 255, 0.44) !important;
+}
+
+.dark .print-full :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/88, .bg-white\/85, .bg-white\/82, .bg-white\/80, .bg-white\/70, .bg-white\/66, .bg-white\/60, .bg-white\/58, .bg-slate-50, [class*='bg-[#111827]'], [class*='bg-[#171A20]']):not(input):not(textarea):not(select):not(button) {
+  background-color: rgba(18, 22, 29, 0.34) !important;
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+}
+
+.dark .print-full :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/88, .bg-white\/85, .bg-white\/82, .bg-white\/80, .bg-white\/70, .bg-white\/66, .bg-white\/60, .bg-white\/58, .bg-slate-50, [class*='bg-[#111827]'], [class*='bg-[#171A20]']):not(input):not(textarea):not(select):not(button):hover {
+  background-color: rgba(24, 29, 38, 0.48) !important;
+}
+
 /* Ambient urgency halo behind Golden Hour timer */
 @keyframes halo-breathe {
   0%, 100% {
