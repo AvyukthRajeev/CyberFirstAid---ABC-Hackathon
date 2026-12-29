@@ -217,10 +217,8 @@ export default function PanicMode() {
                 className={[
                   'rounded-2xl border bg-white p-4 shadow-xs transition dark:bg-[#111827]',
                   done
-                    ? 'border-teal-200 bg-teal-50/50 dark:border-teal-500/35 dark:bg-teal-500/10'
-                    : isCritical
-                    ? 'border-amber-300 dark:border-amber-500/45'
-                    : 'border-slate-200 dark:border-white/10',
+                    ? 'border-teal-200 bg-teal-50/50 dark:border-teal-500/40 dark:bg-teal-500/12'
+                    : 'border-slate-200 dark:border-[#30485A]',
                 ].join(' ')}
               >
                 <button
@@ -232,10 +230,10 @@ export default function PanicMode() {
                     className={[
                       'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm font-extrabold transition',
                       done
-                        ? 'border-teal-700 bg-teal-700 text-white'
+                        ? 'border-teal-600 bg-teal-600 text-white dark:border-[#43D9C3] dark:bg-[#43D9C3] dark:text-[#081522]'
                         : isCritical
-                        ? 'border-amber-400 bg-amber-100 text-amber-900'
-                        : 'border-slate-300 bg-slate-100 text-slate-900 dark:border-white/25 dark:bg-white/15 dark:text-white',
+                        ? 'border-red-300 bg-red-50 text-red-700 dark:border-[#43D9C3]/50 dark:bg-[#174C4D] dark:text-[#43D9C3]'
+                        : 'border-slate-300 bg-slate-100 text-slate-900 dark:border-[#30485A] dark:bg-[#1B3041] dark:text-[#F2F7FA]',
                     ].join(' ')}
                   >
                     {done ? <Check className="h-4 w-4 stroke-[3]" /> : index + 1}
