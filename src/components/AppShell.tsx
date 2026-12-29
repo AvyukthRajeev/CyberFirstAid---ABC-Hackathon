@@ -11,6 +11,7 @@ import {
   Sun,
 } from 'lucide-react';
 import SlideCommit from './SlideCommit';
+import { SupportChatWidget } from './SupportChatWidget';
 import { useTheme } from '../context/ThemeContext';
 import { LANG_OPTIONS, useLanguage } from '../context/LanguageContext';
 import { readStorage, STORAGE_KEYS } from '../utils/storage';
@@ -227,6 +228,8 @@ export function AppShell({ children }: AppShellProps) {
           <p>Data stays on your device · Real SHA-256 evidence hashing</p>
         </div>
       </footer>
+      {/* Floating calm AI support chat */}
+      <SupportChatWidget />
     </div>
   );
 }
