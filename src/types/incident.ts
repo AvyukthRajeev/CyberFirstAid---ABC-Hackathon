@@ -30,6 +30,8 @@ export interface GoldenHourState {
   smsRaw: string;
   screenshot: UploadedScreenshot | null;
   caseSavedAt: number | null;
+  ackNumber?: string;
+  bankTicketId?: string;
 }
 
 export interface ParsedSmsResult {

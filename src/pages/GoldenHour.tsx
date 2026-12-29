@@ -14,15 +14,18 @@ import {
   Image as ImageIcon,
   Info,
   Loader2,
+  Maximize2,
   PhoneCall,
   Printer,
   Radar,
   RotateCcw,
   ScanText,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { LoadingCard } from '../components/LoadingCard';
@@ -43,6 +46,8 @@ import { computeSha256Hex } from '../utils/hash';
 import {
   build1930CallScript,
   buildEvidenceReportText,
+  formatCurrencyInr,
+  formatReadableDateTime,
 } from '../utils/reportBuilder';
 import { readStorage, STORAGE_KEYS, writeStorage } from '../utils/storage';
 
@@ -81,6 +86,13 @@ const LOCKDOWN_ITEMS = [
   },
 ];
 
+const STEPPER_ITEMS = [
+  { id: 'gh-step-1', num: '1', label: 'Details' },
+  { id: 'gh-step-2', num: '2', label: 'Proof' },
+  { id: 'gh-step-3', num: '3', label: 'Report' },
+  { id: 'gh-step-4', num: '4', label: 'Lockdown' },
+];
+
 function createInitialState(): GoldenHourState {
   const existing = readStorage<GoldenHourState | null>(STORAGE_KEYS.goldenHour, null);
   if (existing && typeof existing.startedAt === 'number' && existing.evidence) {
@@ -93,6 +105,8 @@ function createInitialState(): GoldenHourState {
     smsRaw: '',
     screenshot: null,
     caseSavedAt: null,
+    ackNumber: '',
+    bankTicketId: '',
   };
 }
 
@@ -107,6 +121,7 @@ export default function GoldenHour() {
   const [state, setState] = useState<GoldenHourState>(createInitialState);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [confirmReset, setConfirmReset] = useState(false);
+  const [onCallOpen, setOnCallOpen] = useState(false);
 
   // SMS parser state
   const [isParsingSms, setIsParsingSms] = useState(false);
@@ -123,7 +138,6 @@ export default function GoldenHour() {
   // Copy states
   const [copiedTarget, setCopiedTarget] = useState<'summary' | 'hash' | 'report' | null>(null);
 
-  // Persist to localStorage so timer, details, evidence metadata, and checklist survive refresh
   useEffect(() => {
     const saved = writeStorage(STORAGE_KEYS.goldenHour, state);
     if (!saved && state.screenshot?.dataUrl) {
@@ -134,7 +148,6 @@ export default function GoldenHour() {
     }
   }, [state]);
 
-  // 1-second tick derived from persisted startedAt epoch
   useEffect(() => {
     const interval = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(interval);
@@ -206,6 +219,11 @@ export default function GoldenHour() {
         [id]: !prev.checklist[id],
       },
     }));
+  };
+
+  const scrollToStep = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleParseSms = async () => {
@@ -335,41 +353,92 @@ export default function GoldenHour() {
   const ringCircumference = 2 * Math.PI * ringRadius;
   const strokeDashoffset = ringCircumference * (1 - progressPct / 100);
 
+  const haloClass =
+    urgencyTone === 'red'
+      ? 'bg-red-500/30 dark:bg-red-500/35'
+      : urgencyTone === 'amber'
+      ? 'bg-amber-400/30 dark:bg-amber-500/30'
+      : 'bg-sky-400/20 dark:bg-sky-500/25';
+
   return (
     <div className="flex flex-1 flex-col">
       <PageHeader
         title="Golden Hour Protocol"
         subtitle="Stay calm. Do these steps one by one."
         right={
-          <span
-            className={[
-              'inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-bold tabular-nums',
-              urgencyTone === 'red'
-                ? 'bg-red-100 text-red-700'
-                : urgencyTone === 'amber'
-                ? 'bg-amber-100 text-amber-800'
-                : 'bg-slate-900 text-white',
-            ].join(' ')}
-          >
-            <Clock className="h-3 w-3" />
-            {formatCountdown(secondsLeft)}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setOnCallOpen(true)}
+              className="hidden h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 shadow-xs transition hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-white sm:inline-flex"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span>On-Call Mode</span>
+            </button>
+            <span
+              className={[
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-bold tabular-nums',
+                urgencyTone === 'red'
+                  ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300'
+                  : urgencyTone === 'amber'
+                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                  : 'bg-slate-900 text-white dark:bg-white/15 dark:text-white',
+              ].join(' ')}
+            >
+              <Clock className="h-3 w-3" />
+              {formatCountdown(secondsLeft)}
+            </span>
+          </div>
         }
       />
 
+      {/* Quick-step horizontal triage progress bar */}
+      <div className="no-print px-4 pt-3 md:px-6">
+        <div className="grid grid-cols-4 gap-1.5 rounded-2xl border border-slate-200/80 bg-white/85 p-1.5 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-white/5">
+          {STEPPER_ITEMS.map((step) => {
+            const isComplete =
+              (step.id === 'gh-step-1' && !state.evidence.isSampleData && Boolean(state.evidence.utr)) ||
+              (step.id === 'gh-step-2' && Boolean(state.screenshot?.sha256Hash)) ||
+              (step.id === 'gh-step-3' && Boolean(state.ackNumber?.trim())) ||
+              (step.id === 'gh-step-4' && doneCount === LOCKDOWN_ITEMS.length);
+
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => scrollToStep(step.id)}
+                className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 active:scale-[0.98] dark:text-slate-200 dark:hover:bg-white/10 sm:text-xs"
+              >
+                <span
+                  className={[
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold',
+                    isComplete
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200 text-slate-800 dark:bg-white/15 dark:text-white',
+                  ].join(' ')}
+                >
+                  {isComplete ? <Check className="h-3 w-3 stroke-[3]" /> : step.num}
+                </span>
+                <span className="truncate">{step.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <main className="grid flex-1 grid-cols-1 items-start gap-5 px-4 pt-4 pb-10 md:px-6 md:pt-5 lg:grid-cols-12 lg:gap-6">
-        {/* LEFT STICKY RAIL: Timer + Report Now + Info Note */}
+        {/* LEFT STICKY RAIL: Timer + Slide to Call + Lockdown */}
         <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:col-span-5">
-          {/* Countdown card */}
+          {/* Countdown card with ambient urgency halo */}
           <section
             aria-label="Golden Hour countdown timer"
             className={[
-              'overflow-hidden rounded-3xl border bg-white p-5 shadow-sm transition-colors',
+              'relative overflow-hidden rounded-3xl border bg-white p-5 shadow-sm transition-colors dark:bg-[#111827]',
               urgencyTone === 'red'
-                ? 'border-red-300'
+                ? 'border-red-300 dark:border-red-500/45'
                 : urgencyTone === 'amber'
-                ? 'border-amber-300'
-                : 'border-slate-200',
+                ? 'border-amber-300 dark:border-amber-500/40'
+                : 'border-slate-200 dark:border-white/10',
             ].join(' ')}
           >
             <div className="flex items-center justify-between gap-2">
@@ -377,10 +446,10 @@ export default function GoldenHour() {
                 className={[
                   'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide',
                   urgencyTone === 'red'
-                    ? 'bg-red-100 text-red-700'
+                    ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300'
                     : urgencyTone === 'amber'
-                    ? 'bg-amber-100 text-amber-900'
-                    : 'bg-slate-100 text-slate-800',
+                    ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300'
+                    : 'bg-slate-100 text-slate-800 dark:bg-white/10 dark:text-slate-200',
                 ].join(' ')}
               >
                 <span
@@ -389,8 +458,8 @@ export default function GoldenHour() {
                     urgencyTone === 'red'
                       ? 'bg-red-600 animate-pulse-soft'
                       : urgencyTone === 'amber'
-                      ? 'bg-amber-600'
-                      : 'bg-slate-700',
+                      ? 'bg-amber-500'
+                      : 'bg-sky-500',
                   ].join(' ')}
                 />
                 {isExpired ? '00:00 reached' : 'Golden Hour timer'}
@@ -399,7 +468,7 @@ export default function GoldenHour() {
               <button
                 type="button"
                 onClick={handleRestartTimer}
-                className="no-print inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                className="no-print inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>{confirmReset ? 'Tap to confirm' : 'Reset 60:00'}</span>
@@ -408,13 +477,19 @@ export default function GoldenHour() {
 
             <div className="mt-4 flex items-center gap-4">
               <div className="relative flex h-[126px] w-[126px] shrink-0 items-center justify-center">
-                <svg className="h-full w-full -rotate-90" viewBox="0 0 128 128" aria-hidden="true">
+                {/* Ambient breathing urgency halo */}
+                <div
+                  aria-hidden="true"
+                  className={`animate-halo pointer-events-none absolute inset-1 rounded-full blur-xl ${haloClass}`}
+                />
+                <svg className="relative h-full w-full -rotate-90" viewBox="0 0 128 128" aria-hidden="true">
                   <circle
                     cx="64"
                     cy="64"
                     r={ringRadius}
                     fill="none"
-                    stroke="#E2E8F0"
+                    stroke="currentColor"
+                    className="text-slate-200 dark:text-slate-700/80"
                     strokeWidth="10"
                   />
                   <circle
@@ -426,8 +501,8 @@ export default function GoldenHour() {
                       urgencyTone === 'red'
                         ? '#DC2626'
                         : urgencyTone === 'amber'
-                        ? '#D97706'
-                        : '#0F172A'
+                        ? '#F59E0B'
+                        : '#0EA5E9'
                     }
                     strokeWidth="10"
                     strokeLinecap="round"
@@ -441,34 +516,34 @@ export default function GoldenHour() {
                     className={[
                       'font-mono text-[28px] font-extrabold tracking-tight tabular-nums leading-none',
                       urgencyTone === 'red'
-                        ? 'text-red-700'
+                        ? 'text-red-700 dark:text-red-400'
                         : urgencyTone === 'amber'
-                        ? 'text-amber-700'
-                        : 'text-slate-900',
+                        ? 'text-amber-700 dark:text-amber-400'
+                        : 'text-slate-900 dark:text-white',
                     ].join(' ')}
                   >
                     {formatCountdown(secondsLeft)}
                   </span>
-                  <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     of 60:00
                   </span>
                 </div>
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-bold leading-snug text-slate-900">
+                <p className="text-[15px] font-bold leading-snug text-slate-900 dark:text-white">
                   {isExpired
                     ? 'Keep going. It is still worth reporting.'
                     : 'Act fast. The sooner you report, the better the chance of freezing the money.'}
                 </p>
-                <p className="mt-1.5 text-xs font-medium text-slate-500">
+                <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                   Stay calm. Do these steps one by one.
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 flex items-start gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+            <div className="mt-4 flex items-start gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
               <p>
                 For payments from 1 January 2027: report to both your bank and 1930 within 5 days.
                 It can affect your refund rights.
@@ -493,27 +568,39 @@ export default function GoldenHour() {
                   window.location.href = 'tel:1930';
                 }}
               />
-              <span className="text-[11px] font-semibold text-slate-500">
-                National Cyber Crime Helpline · Free 24×7
-              </span>
+              <div className="flex w-full items-center justify-between px-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <span>National Cyber Crime Helpline · Free 24×7</span>
+                <button
+                  type="button"
+                  onClick={() => setOnCallOpen(true)}
+                  className="inline-flex items-center gap-1 font-bold text-slate-900 underline underline-offset-2 dark:text-white"
+                >
+                  <Maximize2 className="h-3 w-3" />
+                  <span>On-Call Mode</span>
+                </button>
+              </div>
             </div>
           </section>
 
           {/* Section 4: Lockdown Checklist (desktop left rail) */}
-          <section className="hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-xs lg:block">
+          <section className="hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] lg:block">
             <div className="mb-2.5 flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-slate-900">4. Lock everything down</h2>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold tabular-nums text-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                4. Lock everything down
+              </h2>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold tabular-nums text-slate-800 dark:bg-white/10 dark:text-slate-200">
                 {doneCount} of {LOCKDOWN_ITEMS.length} done
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-teal-700 transition-all duration-300"
+                className="h-full rounded-full bg-teal-600 transition-all duration-300"
                 style={{ width: `${(doneCount / LOCKDOWN_ITEMS.length) * 100}%` }}
               />
             </div>
-            <p className="mt-2 text-xs font-medium text-slate-600">{progressMessage}</p>
+            <p className="mt-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+              {progressMessage}
+            </p>
 
             <ul className="mt-3 space-y-2">
               {LOCKDOWN_ITEMS.map((item) => {
@@ -526,16 +613,16 @@ export default function GoldenHour() {
                       className={[
                         'flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition active:scale-[0.99]',
                         checked
-                          ? 'border-teal-200 bg-teal-50/70'
-                          : 'border-slate-200 bg-white hover:bg-slate-50',
+                          ? 'border-teal-200 bg-teal-50/70 dark:border-teal-500/30 dark:bg-teal-500/10'
+                          : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10',
                       ].join(' ')}
                     >
                       <span
                         className={[
                           'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition',
                           checked
-                            ? 'border-teal-700 bg-teal-700 text-white'
-                            : 'border-slate-300 bg-white',
+                            ? 'border-teal-600 bg-teal-600 text-white'
+                            : 'border-slate-300 bg-white dark:border-white/20 dark:bg-transparent',
                         ].join(' ')}
                       >
                         {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -544,12 +631,14 @@ export default function GoldenHour() {
                         <p
                           className={[
                             'text-xs font-bold',
-                            checked ? 'text-teal-900 line-through decoration-teal-600/50' : 'text-slate-900',
+                            checked
+                              ? 'text-teal-900 line-through decoration-teal-600/50 dark:text-teal-300'
+                              : 'text-slate-900 dark:text-white',
                           ].join(' ')}
                         >
                           {item.title}
                         </p>
-                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
+                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600 dark:text-slate-400">
                           {item.detail}
                         </p>
                       </div>
@@ -561,38 +650,42 @@ export default function GoldenHour() {
           </section>
         </div>
 
-        {/* RIGHT WORKSPACE: Sections 1, 2, 3 (+ mobile Section 4) */}
+        {/* RIGHT WORKSPACE */}
         <div className="flex flex-col gap-5 lg:col-span-7">
           {/* Section 1: What was paid? */}
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+          <section
+            id="gh-step-1"
+            className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">1. What was paid?</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+                1. What was paid?
+              </h2>
               <div className="no-print flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => updateEvidence(createSampleEvidence())}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
                 >
                   Load sample
                 </button>
                 <button
                   type="button"
                   onClick={() => updateEvidence(createEmptyEvidence())}
-                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-500 hover:bg-slate-50 dark:border-white/10 dark:bg-transparent dark:text-slate-400"
                 >
                   Clear
                 </button>
               </div>
             </div>
 
-            {/* Paste from SMS (optional) */}
-            <div className="no-print mt-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5">
+            <div className="no-print mt-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/5">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="gh-sms"
-                  className="flex items-center gap-1.5 text-xs font-bold text-slate-800"
+                  className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-slate-600" />
+                  <Sparkles className="h-3.5 w-3.5 text-slate-600 dark:text-amber-300" />
                   <span>Paste from SMS (optional)</span>
                 </label>
                 <button
@@ -601,7 +694,7 @@ export default function GoldenHour() {
                     setState((prev) => ({ ...prev, smsRaw: SAMPLE_SMS_DEBIT }));
                     setSmsFeedback(null);
                   }}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white"
                 >
                   Try sample SMS
                 </button>
@@ -612,13 +705,13 @@ export default function GoldenHour() {
                 onChange={(e) => setState((prev) => ({ ...prev, smsRaw: e.target.value }))}
                 rows={3}
                 placeholder="Paste the debit message here"
-                className="mt-2 w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                className="mt-2 w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-white/10 dark:bg-[#0B0F17] dark:text-white dark:focus:border-sky-400"
               />
               <button
                 type="button"
                 disabled={isParsingSms}
                 onClick={handleParseSms}
-                className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60 active:scale-[0.98]"
+                className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60 active:scale-[0.98] dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
               >
                 {isParsingSms ? (
                   <>
@@ -636,10 +729,10 @@ export default function GoldenHour() {
                 <p
                   role="status"
                   className={[
-                    'mt-2 rounded-xl px-3 py-2 text-xs font-semibold',
+                    'mt-2 rounded-xl border px-3 py-2 text-xs font-semibold',
                     smsFeedback.type === 'success'
-                      ? 'bg-teal-50 text-teal-900 border border-teal-200'
-                      : 'bg-red-50 text-red-900 border border-red-200',
+                      ? 'border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-200'
+                      : 'border-red-200 bg-red-50 text-red-900 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200',
                   ].join(' ')}
                 >
                   {smsFeedback.message}
@@ -648,8 +741,8 @@ export default function GoldenHour() {
             </div>
 
             {state.evidence.isSampleData && (
-              <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-950">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+              <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
                 <p className="leading-snug">
                   <strong>SAMPLE DATA (fake):</strong> Replace these example details with your real
                   transaction before reporting.
@@ -661,7 +754,7 @@ export default function GoldenHour() {
               <div>
                 <label
                   htmlFor="gh-amount"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400"
                 >
                   Amount (₹)
                 </label>
@@ -678,7 +771,7 @@ export default function GoldenHour() {
                       updateEvidence({ amount: e.target.value, isSampleData: false })
                     }
                     placeholder="24999"
-                    className="min-h-[50px] w-full rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-8 font-mono text-base font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                    className="min-h-[50px] w-full rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-8 font-mono text-base font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#0B0F17] dark:text-white dark:focus:border-sky-400"
                   />
                 </div>
               </div>
@@ -686,7 +779,7 @@ export default function GoldenHour() {
               <div>
                 <label
                   htmlFor="gh-utr"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400"
                 >
                   UTR / Transaction ID
                 </label>
@@ -698,13 +791,13 @@ export default function GoldenHour() {
                   onChange={(e) => updateEvidence({ utr: e.target.value, isSampleData: false })}
                   placeholder="636412345678"
                   className={[
-                    'min-h-[50px] w-full rounded-xl border bg-slate-50 px-3.5 font-mono text-base font-semibold tracking-wide text-slate-900 focus:bg-white focus:outline-none',
+                    'min-h-[50px] w-full rounded-xl border bg-slate-50 px-3.5 font-mono text-base font-semibold tracking-wide text-slate-900 focus:bg-white focus:outline-none dark:bg-[#0B0F17] dark:text-white',
                     isUtrValidFormat
-                      ? 'border-slate-200 focus:border-slate-900'
+                      ? 'border-slate-200 focus:border-slate-900 dark:border-white/10 dark:focus:border-sky-400'
                       : 'border-amber-400 focus:border-amber-600',
                   ].join(' ')}
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   12-digit number in your UPI app or bank SMS
                 </p>
               </div>
@@ -712,7 +805,7 @@ export default function GoldenHour() {
               <div className="sm:col-span-2">
                 <label
                   htmlFor="gh-upi"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400"
                 >
                   Paid to (UPI ID)
                 </label>
@@ -726,14 +819,14 @@ export default function GoldenHour() {
                     updateEvidence({ beneficiaryUpi: e.target.value, isSampleData: false })
                   }
                   placeholder="kycverify.desk@fakebank"
-                  className="min-h-[50px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 font-mono text-sm font-semibold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                  className="min-h-[50px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 font-mono text-sm font-semibold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#0B0F17] dark:text-white dark:focus:border-sky-400"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="gh-bank"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400"
                 >
                   Your bank
                 </label>
@@ -741,7 +834,7 @@ export default function GoldenHour() {
                   id="gh-bank"
                   value={state.evidence.bank}
                   onChange={(e) => updateEvidence({ bank: e.target.value, isSampleData: false })}
-                  className="min-h-[50px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                  className="min-h-[50px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#0B0F17] dark:text-white"
                 >
                   <option value="">Select your bank…</option>
                   {INDIAN_BANKS.map((bank) => (
@@ -756,7 +849,7 @@ export default function GoldenHour() {
               <div>
                 <label
                   htmlFor="gh-datetime"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400"
                 >
                   Date and time
                 </label>
@@ -767,19 +860,30 @@ export default function GoldenHour() {
                   onChange={(e) =>
                     updateEvidence({ dateTime: e.target.value, isSampleData: false })
                   }
-                  className="min-h-[50px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                  className="min-h-[50px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#0B0F17] dark:text-white"
                 />
               </div>
             </div>
           </section>
 
-          {/* Section 2: Save your proof (Real SHA-256 fingerprint) */}
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
-              <Camera className="h-4.5 w-4.5 text-slate-700" />
-              <span>2. Save your proof</span>
-            </h2>
-            <p className="mt-1 text-xs text-slate-600">
+          {/* Section 2: Save your proof (Real SHA-256 Evidence Vault seal) */}
+          <section
+            id="gh-step-2"
+            className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+                <Camera className="h-4.5 w-4.5 text-slate-700 dark:text-slate-300" />
+                <span>2. Save your proof</span>
+              </h2>
+              {state.screenshot?.sha256Hash && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[10.5px] font-bold text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Verified · SHA-256
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Upload the payment screenshot or scam chat.
             </p>
 
@@ -802,38 +906,42 @@ export default function GoldenHour() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="no-print mt-3 flex min-h-[120px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition hover:border-slate-500 hover:bg-slate-100 active:scale-[0.99]"
+                className="no-print mt-3 flex min-h-[120px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition hover:border-slate-500 hover:bg-slate-100 active:scale-[0.99] dark:border-white/15 dark:bg-white/5 dark:hover:border-white/30 dark:hover:bg-white/10"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-700 shadow-xs">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-700 shadow-xs dark:bg-white/10 dark:text-white">
                   <Upload className="h-5 w-5" />
                 </div>
-                <span className="text-sm font-bold text-slate-900">Upload screenshot</span>
-                <span className="text-xs text-slate-500">PNG, JPG, or WebP · Stays on device</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-white">
+                  Upload screenshot
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  PNG, JPG, or WebP · Stays on device
+                </span>
               </button>
             ) : (
               <div className="mt-3 space-y-3">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-black/30">
                   {state.screenshot.dataUrl ? (
                     <img
                       src={state.screenshot.dataUrl}
                       alt="Uploaded evidence preview"
-                      className="max-h-60 w-full object-contain bg-slate-900/5"
+                      className="max-h-60 w-full object-contain"
                     />
                   ) : (
-                    <div className="flex items-center gap-3 p-4 text-slate-600">
+                    <div className="flex items-center gap-3 p-4 text-slate-600 dark:text-slate-300">
                       <ImageIcon className="h-6 w-6 shrink-0" />
                       <span className="text-xs">
                         Evidence attached (preview omitted after refresh to save browser storage).
                       </span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-200 bg-white px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-200 bg-white px-3 py-2.5 dark:border-white/10 dark:bg-[#111827]">
                     <div className="min-w-0">
-                      <p className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800">
+                      <p className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Evidence secured</span>
                       </p>
-                      <p className="truncate text-[11px] text-slate-500">
+                      <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                         {state.screenshot.name} ·{' '}
                         {Math.max(1, Math.round(state.screenshot.sizeBytes / 1024))} KB
                       </p>
@@ -844,7 +952,7 @@ export default function GoldenHour() {
                         setState((prev) => ({ ...prev, screenshot: null }));
                         if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
-                      className="no-print inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                      className="no-print inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600 dark:border-white/10 dark:text-slate-400 dark:hover:bg-red-500/20"
                       aria-label="Remove screenshot"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -853,10 +961,10 @@ export default function GoldenHour() {
                 </div>
 
                 {state.screenshot.sha256Hash && (
-                  <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-3">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-500/30 dark:bg-emerald-500/10">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-950">
-                        <Fingerprint className="h-4 w-4 text-teal-700" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-950 dark:text-emerald-200">
+                        <Fingerprint className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                         <span>Digital fingerprint (SHA-256)</span>
                       </span>
                       <button
@@ -864,15 +972,15 @@ export default function GoldenHour() {
                         onClick={() =>
                           handleCopyText(state.screenshot!.sha256Hash!, 'hash')
                         }
-                        className="rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
+                        className="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-900 hover:bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-100"
                       >
                         {copiedTarget === 'hash' ? 'Copied' : 'Copy'}
                       </button>
                     </div>
-                    <p className="mt-1.5 break-all rounded-lg bg-white px-2.5 py-2 font-mono text-[11px] font-medium text-slate-800 border border-teal-100">
+                    <p className="mt-1.5 break-all rounded-lg border border-emerald-100 bg-white px-2.5 py-2 font-mono text-[11px] font-medium text-slate-800 dark:border-white/10 dark:bg-[#0B0F17] dark:text-emerald-200">
                       {state.screenshot.sha256Hash}
                     </p>
-                    <p className="mt-1.5 text-[11px] text-teal-900/90">
+                    <p className="mt-1.5 text-[11px] text-emerald-900/90 dark:text-emerald-200/80">
                       If the file changes, this code changes.
                     </p>
                   </div>
@@ -881,37 +989,39 @@ export default function GoldenHour() {
             )}
 
             {shotError && (
-              <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:bg-red-500/15 dark:text-red-300">
                 {shotError}
               </p>
             )}
 
-            <p className="mt-3 text-xs font-medium text-slate-600">
+            <p className="mt-3 text-xs font-medium text-slate-600 dark:text-slate-400">
               Do not delete the chat, SMS or call log.
             </p>
           </section>
 
-          {/* Section 3: Report now */}
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
-              <PhoneCall className="h-4.5 w-4.5 text-red-600" />
+          {/* Section 3: Report now + Complaint Reference Tracker */}
+          <section
+            id="gh-step-3"
+            className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] sm:p-5"
+          >
+            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+              <PhoneCall className="h-4.5 w-4.5 text-red-600 dark:text-red-400" />
               <span>3. Report now</span>
             </h2>
 
-            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-950">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
               <p>
                 Never share your OTP or UPI PIN, even with someone who says they are helping.
               </p>
             </div>
 
-            {/* Read this out on the call */}
             <div className="mt-4">
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                <FileText className="h-4 w-4 text-slate-600" />
+              <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">
+                <FileText className="h-4 w-4 text-slate-600 dark:text-slate-400" />
                 <span>Read this out on the call</span>
               </h3>
-              <blockquote className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-[13.5px] leading-relaxed text-slate-900">
+              <blockquote className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-[13.5px] leading-relaxed text-slate-900 dark:border-white/10 dark:bg-[#0B0F17] dark:text-slate-100">
                 “{callSummary}”
               </blockquote>
 
@@ -919,7 +1029,7 @@ export default function GoldenHour() {
                 <button
                   type="button"
                   onClick={() => handleCopyText(callSummary, 'summary')}
-                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 text-sm font-bold text-white transition hover:bg-slate-800 active:scale-[0.98]"
+                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 text-sm font-bold text-white transition hover:bg-slate-800 active:scale-[0.98] dark:bg-white dark:text-slate-900"
                 >
                   {copiedTarget === 'summary' ? (
                     <>
@@ -936,7 +1046,7 @@ export default function GoldenHour() {
                 <button
                   type="button"
                   onClick={handleDownloadTxt}
-                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white"
                 >
                   <Download className="h-4 w-4" />
                   <span>Download .txt</span>
@@ -944,7 +1054,7 @@ export default function GoldenHour() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                  className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white"
                 >
                   <Printer className="h-4 w-4" />
                   <span>Print / PDF</span>
@@ -952,19 +1062,66 @@ export default function GoldenHour() {
               </div>
             </div>
 
-            {/* Bank fraud line */}
-            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            {/* Complaint Reference Tracker */}
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/5">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                Complaint Reference Tracker (saved on device)
+              </h3>
+              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="gh-ack"
+                    className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                  >
+                    1930 / cybercrime.gov.in Ack #
+                  </label>
+                  <input
+                    id="gh-ack"
+                    type="text"
+                    value={state.ackNumber ?? ''}
+                    onChange={(e) =>
+                      setState((prev) => ({ ...prev, ackNumber: e.target.value }))
+                    }
+                    placeholder="e.g. 31912260001234"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none dark:border-white/10 dark:bg-[#0B0F17] dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="gh-ticket"
+                    className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                  >
+                    Bank fraud ticket ID
+                  </label>
+                  <input
+                    id="gh-ticket"
+                    type="text"
+                    value={state.bankTicketId ?? ''}
+                    onChange={(e) =>
+                      setState((prev) => ({ ...prev, bankTicketId: e.target.value }))
+                    }
+                    placeholder="e.g. SR-8841209"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none dark:border-white/10 dark:bg-[#0B0F17] dark:text-white"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Bank fraud lines */}
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Call your bank’s fraud line</h3>
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Call your bank’s fraud line
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                     Ask them to block UPI, raise a fraud complaint and give you a complaint number.
                   </p>
                 </div>
                 {selectedBank && !selectedBank.isAppOnly && (
                   <a
                     href={`tel:${selectedBank.fraudHelpline}`}
-                    className="no-print inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800"
+                    className="no-print inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 dark:bg-red-600 dark:hover:bg-red-500"
                   >
                     <PhoneCall className="h-3.5 w-3.5" />
                     <span>
@@ -974,28 +1131,34 @@ export default function GoldenHour() {
                 )}
               </div>
 
-              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0B0F17]">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-[10.5px] uppercase tracking-wide text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
                     <tr>
                       <th className="px-3 py-2 font-bold">Bank</th>
                       <th className="px-3 py-2 font-bold">Fraud Line</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                     {INDIAN_BANKS.map((bank) => (
                       <tr
                         key={bank.name}
-                        className={selectedBank?.name === bank.name ? 'bg-amber-50/60' : ''}
+                        className={
+                          selectedBank?.name === bank.name
+                            ? 'bg-amber-50/70 dark:bg-amber-500/10'
+                            : ''
+                        }
                       >
-                        <td className="px-3 py-2 font-bold text-slate-900">{bank.name}</td>
-                        <td className="px-3 py-2 font-mono text-slate-700">
+                        <td className="px-3 py-2 font-bold text-slate-900 dark:text-white">
+                          {bank.name}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-slate-700 dark:text-slate-200">
                           {bank.isAppOnly ? (
                             <span className="font-sans text-[11px]">{bank.displayHelpline}</span>
                           ) : (
                             <a
                               href={`tel:${bank.fraudHelpline}`}
-                              className="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-900"
+                              className="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-900 dark:text-white dark:decoration-slate-600"
                             >
                               {bank.displayHelpline}
                             </a>
@@ -1006,7 +1169,7 @@ export default function GoldenHour() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-[11px] text-slate-500">
+              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
                 Bank not listed? Use the number on the back of your card.
               </p>
             </div>
@@ -1015,7 +1178,7 @@ export default function GoldenHour() {
               href="https://cybercrime.gov.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="no-print mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-900 transition hover:bg-slate-50 active:scale-[0.98]"
+              className="no-print mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-900 transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
             >
               <span>Also file at cybercrime.gov.in</span>
               <ExternalLink className="h-4 w-4 text-slate-500" />
@@ -1023,20 +1186,27 @@ export default function GoldenHour() {
           </section>
 
           {/* Section 4: Lockdown checklist (mobile placement) */}
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs lg:hidden">
+          <section
+            id="gh-step-4"
+            className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#111827] lg:hidden"
+          >
             <div className="mb-2.5 flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-slate-900">4. Lock everything down</h2>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold tabular-nums text-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                4. Lock everything down
+              </h2>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold tabular-nums text-slate-800 dark:bg-white/10 dark:text-slate-200">
                 {doneCount} of {LOCKDOWN_ITEMS.length} done
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-teal-700 transition-all duration-300"
+                className="h-full rounded-full bg-teal-600 transition-all duration-300"
                 style={{ width: `${(doneCount / LOCKDOWN_ITEMS.length) * 100}%` }}
               />
             </div>
-            <p className="mt-2 text-xs font-medium text-slate-600">{progressMessage}</p>
+            <p className="mt-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+              {progressMessage}
+            </p>
 
             <ul className="mt-3 space-y-2">
               {LOCKDOWN_ITEMS.map((item) => {
@@ -1049,16 +1219,16 @@ export default function GoldenHour() {
                       className={[
                         'flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition active:scale-[0.99]',
                         checked
-                          ? 'border-teal-200 bg-teal-50/70'
-                          : 'border-slate-200 bg-white hover:bg-slate-50',
+                          ? 'border-teal-200 bg-teal-50/70 dark:border-teal-500/30 dark:bg-teal-500/10'
+                          : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-white/10 dark:bg-white/5',
                       ].join(' ')}
                     >
                       <span
                         className={[
                           'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition',
                           checked
-                            ? 'border-teal-700 bg-teal-700 text-white'
-                            : 'border-slate-300 bg-white',
+                            ? 'border-teal-600 bg-teal-600 text-white'
+                            : 'border-slate-300 bg-white dark:border-white/20 dark:bg-transparent',
                         ].join(' ')}
                       >
                         {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -1067,12 +1237,14 @@ export default function GoldenHour() {
                         <p
                           className={[
                             'text-xs font-bold',
-                            checked ? 'text-teal-900 line-through decoration-teal-600/50' : 'text-slate-900',
+                            checked
+                              ? 'text-teal-900 line-through decoration-teal-600/50 dark:text-teal-300'
+                              : 'text-slate-900 dark:text-white',
                           ].join(' ')}
                         >
                           {item.title}
                         </p>
-                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
+                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600 dark:text-slate-400">
                           {item.detail}
                         </p>
                       </div>
@@ -1085,13 +1257,13 @@ export default function GoldenHour() {
 
           <Link
             to="/blast-radius"
-            className="no-print flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-800 shadow-xs transition hover:bg-slate-50 active:scale-[0.99]"
+            className="no-print flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-800 shadow-xs transition hover:bg-slate-50 active:scale-[0.99] dark:border-white/10 dark:bg-[#111827] dark:text-white dark:hover:bg-white/10"
           >
             <div className="flex items-center gap-3">
-              <Radar className="h-5 w-5 text-slate-600" />
+              <Radar className="h-5 w-5 text-slate-600 dark:text-slate-300" />
               <div>
                 <p className="text-sm font-bold">What’s on your phone?</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Select what you use. We will tell you what to lock first.
                 </p>
               </div>
@@ -1100,6 +1272,106 @@ export default function GoldenHour() {
           </Link>
         </div>
       </main>
+
+      {/* Guided On-Call Mode Full-Screen High-Contrast Overlay */}
+      {onCallOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="On-Call Reading Mode"
+          className="fixed inset-0 z-50 flex flex-col bg-[#0B0F17] p-5 text-white sm:p-8"
+        >
+          <div className="mx-auto flex w-full max-w-2xl items-center justify-between border-b border-white/15 pb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="h-3 w-3 rounded-full bg-red-500 animate-pulse-soft" />
+              <span className="text-sm font-extrabold uppercase tracking-wider text-red-400">
+                On-Call Reading Mode · 1930
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOnCallOpen(false)}
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+              <span>Close</span>
+            </button>
+          </div>
+
+          <div className="mx-auto mt-6 flex w-full max-w-2xl flex-1 flex-col gap-4 overflow-y-auto pb-8">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Read these details clearly to the operator:
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
+                <p className="text-xs font-bold uppercase text-slate-400">Amount Lost</p>
+                <p className="mt-1 font-mono text-3xl font-extrabold text-amber-400">
+                  {formatCurrencyInr(state.evidence.amount)}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
+                <p className="text-xs font-bold uppercase text-slate-400">Your Bank</p>
+                <p className="mt-1 text-2xl font-extrabold text-white">
+                  {state.evidence.bank || '—'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:col-span-2">
+                <p className="text-xs font-bold uppercase text-slate-400">UTR / Transaction ID</p>
+                <p className="mt-1 break-all font-mono text-3xl font-extrabold tracking-wider text-white">
+                  {state.evidence.utr || '—'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:col-span-2">
+                <p className="text-xs font-bold uppercase text-slate-400">Paid to (UPI ID)</p>
+                <p className="mt-1 break-all font-mono text-2xl font-bold text-sky-300">
+                  {state.evidence.beneficiaryUpi || '—'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:col-span-2">
+                <p className="text-xs font-bold uppercase text-slate-400">Date & Time</p>
+                <p className="mt-1 text-xl font-bold text-white">
+                  {formatReadableDateTime(state.evidence.dateTime)}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
+              <label
+                htmlFor="oncall-ack"
+                className="block text-xs font-bold uppercase text-emerald-400"
+              >
+                Write down your 1930 Complaint / Ack Number here:
+              </label>
+              <input
+                id="oncall-ack"
+                type="text"
+                value={state.ackNumber ?? ''}
+                onChange={(e) => setState((prev) => ({ ...prev, ackNumber: e.target.value }))}
+                placeholder="Type number given on the call…"
+                className="mt-2 min-h-[54px] w-full rounded-xl border border-white/20 bg-[#0B0F17] px-4 font-mono text-xl font-bold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
+
+            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => handleCopyText(callSummary, 'summary')}
+                className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-white px-4 text-sm font-extrabold text-slate-900"
+              >
+                <ClipboardCopy className="h-4 w-4" />
+                <span>{copiedTarget === 'summary' ? 'Copied!' : 'Copy full script'}</span>
+              </button>
+              <a
+                href="tel:1930"
+                className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-red-600 px-4 text-sm font-extrabold text-white"
+              >
+                <PhoneCall className="h-4 w-4" />
+                <span>Dial 1930</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

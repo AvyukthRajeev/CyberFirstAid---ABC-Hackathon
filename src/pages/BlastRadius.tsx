@@ -154,7 +154,7 @@ export default function BlastRadius() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+            className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -178,8 +178,8 @@ export default function BlastRadius() {
                   className={[
                     'flex min-h-[68px] items-center gap-3 rounded-2xl border p-3.5 text-left transition active:scale-[0.98]',
                     selected
-                      ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50',
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-sm dark:border-red-500 dark:bg-red-600'
+                      : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-[#111827] dark:text-white dark:hover:bg-white/5',
                   ].join(' ')}
                 >
                   <div
@@ -226,12 +226,14 @@ export default function BlastRadius() {
         {/* Right column: Ordered lock list */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-span-6">
           {!state.showResult ? (
-            <section className="hidden flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/70 p-12 text-center lg:flex">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+            <section className="hidden flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/70 p-12 text-center dark:border-white/15 dark:bg-white/5 lg:flex">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-300">
                 <Radar className="h-7 w-7" />
               </div>
-              <h2 className="mt-4 text-base font-bold text-slate-900">Lock these first</h2>
-              <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500">
+              <h2 className="mt-4 text-base font-bold text-slate-900 dark:text-white">
+                Lock these first
+              </h2>
+              <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Select what you use on the left, then click <strong>Show my lock order</strong> to
                 get a prioritized top-to-bottom checklist.
               </p>
@@ -243,11 +245,15 @@ export default function BlastRadius() {
           ) : (
             <section
               aria-live="polite"
-              className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+              className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#111827] sm:p-5"
             >
               <div className="mb-3">
-                <h2 className="text-lg font-extrabold text-slate-900">Lock these first</h2>
-                <p className="text-xs font-medium text-slate-500">Go from top to bottom.</p>
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Lock these first
+                </h2>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Go from top to bottom.
+                </p>
               </div>
 
               <ol className="space-y-2.5">
