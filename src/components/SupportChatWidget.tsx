@@ -306,19 +306,41 @@ export function SupportChatWidget() {
     );
   }, [lang]);
 
+  const [viewportStyle, setViewportStyle] = useState<{ height?: string; top?: string }>({});
+
   useEffect(() => {
-    if (!open || window.innerWidth >= 768) return undefined;
+    if (!open || window.innerWidth >= 768) {
+      setViewportStyle({});
+      return undefined;
+    }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const updateViewport = () => {
+      const vv = window.visualViewport;
+      if (vv) {
+        setViewportStyle({ height: `${vv.height}px`, top: `${vv.offsetTop}px` });
+      }
+    };
+    updateViewport();
+    window.visualViewport?.addEventListener('resize', updateViewport);
+    window.visualViewport?.addEventListener('scroll', updateViewport);
+
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.visualViewport?.removeEventListener('resize', updateViewport);
+      window.visualViewport?.removeEventListener('scroll', updateViewport);
+      setViewportStyle({});
     };
   }, [open]);
 
   useEffect(() => {
     if (open) {
       endRef.current?.scrollIntoView({ behavior: 'smooth' });
-      window.setTimeout(() => inputRef.current?.focus(), 180);
+      // Auto-focus only on desktop so mobile doesn't pop the keyboard over quick chips/replies
+      if (window.innerWidth >= 768) {
+        window.setTimeout(() => inputRef.current?.focus(), 180);
+      }
     }
   }, [open, messages.length, isSending]);
 
@@ -381,18 +403,30 @@ export function SupportChatWidget() {
   };
 
   return (
-    <div className="no-print fixed right-4 bottom-24 z-50 flex flex-col items-end md:right-6 md:bottom-6">
+    <div
+      className={[
+        'no-print flex flex-col items-end',
+        open
+          ? 'fixed inset-0 z-[100] md:inset-auto md:right-6 md:bottom-6 md:z-50'
+          : 'fixed right-4 bottom-24 z-50 md:right-6 md:bottom-6',
+      ].join(' ')}
+    >
       <AnimatePresence>
         {open && (
           <motion.section
             key="support-chat-panel"
             role="dialog"
             aria-label="CyberFirstAid calm support chat"
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="fixed inset-0 z-[60] m-0 flex h-dvh w-screen max-h-none max-w-none flex-col overflow-hidden rounded-none border-0 bg-[#F4F8FB] shadow-none pointer-events-auto dark:bg-[#081522] md:static md:mb-3 md:h-[min(540px,calc(100dvh-8.5rem))] md:max-h-[min(540px,calc(100dvh-8.5rem))] md:w-[min(370px,calc(100vw-2rem))] md:rounded-3xl md:border md:border-[#DCE5EB] md:bg-white/95 md:shadow-2xl md:shadow-black/15 md:backdrop-blur-xl md:dark:border-[#30485A] md:dark:bg-[#102536]/95 md:dark:shadow-black/65"
+            style={
+              window.innerWidth < 768 && viewportStyle.height
+                ? { height: viewportStyle.height, top: viewportStyle.top }
+                : undefined
+            }
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="fixed inset-x-0 top-0 z-[100] m-0 flex h-dvh w-full max-w-none flex-col overflow-hidden rounded-none border-0 bg-[#F4F8FB] shadow-none pointer-events-auto dark:bg-[#081522] md:static md:mb-3 md:h-[min(540px,calc(100dvh-8.5rem))] md:max-h-[min(540px,calc(100dvh-8.5rem))] md:w-[min(370px,calc(100vw-2rem))] md:rounded-3xl md:border md:border-[#DCE5EB] md:bg-white/95 md:shadow-2xl md:shadow-black/15 md:backdrop-blur-xl md:dark:border-[#30485A] md:dark:bg-[#102536]/95 md:dark:shadow-black/65"
           >
             {/* Header */}
             <div className="flex shrink-0 flex-col gap-2 border-b border-[#E5E5E0] bg-[#F6F6F4]/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 dark:border-white/[0.08] dark:bg-[#1C2027]/95 md:bg-[#F6F6F4]/90 md:py-3 md:dark:bg-[#1C2027]/92">
@@ -553,7 +587,7 @@ export function SupportChatWidget() {
                 onChange={(e) => setInput(e.target.value)}
                 onClick={(e) => e.currentTarget.focus()}
                 placeholder={copy.placeholder}
-                className="min-h-[44px] min-w-0 flex-1 appearance-none rounded-xl border border-[#D4D6D2] bg-white px-3 text-sm text-[#1A1D21] caret-[#1A1D21] placeholder:text-[#8E95A0] focus:border-[#4A6274] focus:ring-2 focus:ring-[#4A6274]/20 focus:outline-none dark:border-white/15 dark:bg-white/6 dark:text-[#E6E8EC] dark:caret-[#E6E8EC] dark:placeholder:text-[#7D8590] dark:focus:border-[#7F9BB2]"
+                className="min-h-[44px] min-w-0 flex-1 appearance-none rounded-xl border border-[#D4D6D2] bg-white px-3 text-base text-[#1A1D21] caret-[#1A1D21] placeholder:text-[#8E95A0] focus:border-[#4A6274] focus:ring-2 focus:ring-[#4A6274]/20 focus:outline-none dark:border-white/15 dark:bg-white/6 dark:text-[#E6E8EC] dark:caret-[#E6E8EC] dark:placeholder:text-[#7D8590] dark:focus:border-[#7F9BB2] md:text-sm"
               />
               <button
                 type="submit"
