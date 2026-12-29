@@ -383,21 +383,21 @@ export function SupportChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="mb-3 flex h-[min(540px,calc(100dvh-8.5rem))] max-h-[min(540px,calc(100dvh-8.5rem))] w-[min(370px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E5E5E0] bg-white/95 shadow-2xl shadow-black/15 backdrop-blur-xl pointer-events-auto dark:border-white/10 dark:bg-[#171A20]/96 dark:shadow-black/60"
+            className="mb-3 flex h-[min(540px,calc(100dvh-8.5rem))] max-h-[min(540px,calc(100dvh-8.5rem))] w-[min(370px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E5E5E0] bg-white/95 shadow-2xl shadow-black/15 backdrop-blur-xl pointer-events-auto dark:border-white/[0.1] dark:bg-[#15181D]/96 dark:shadow-black/65"
           >
             {/* Header */}
-            <div className="flex shrink-0 flex-col gap-2 border-b border-[#E5E5E0] bg-[#F6F6F4]/90 px-4 py-3 dark:border-white/8 dark:bg-[#12151B]">
+            <div className="flex shrink-0 flex-col gap-2 border-b border-[#E5E5E0] bg-[#F6F6F4]/90 px-4 py-3 dark:border-white/[0.08] dark:bg-[#1C2027]/92">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs dark:bg-[#E6E8EC] dark:text-[#0F1115]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs dark:border dark:border-white/12 dark:bg-[#222730] dark:text-[#ECEEF2]">
                     <HeartHandshake className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-extrabold text-[#1A1D21] dark:text-[#E6E8EC]">
+                    <p className="truncate text-sm font-extrabold text-[#1A1D21] dark:text-[#ECEEF2]">
                       {copy.title}
                     </p>
-                    <p className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-[#5C636E] dark:text-[#969DA8]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#4F7A68] dark:bg-[#7AA896]" />
+                    <p className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-[#5C636E] dark:text-[#9CA3AF]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#4F7A68] dark:bg-[#6FA695]" />
                       {copy.subtitle}
                     </p>
                   </div>
@@ -550,7 +550,7 @@ export function SupportChatWidget() {
                 type="submit"
                 disabled={isSending || !input.trim()}
                 aria-label="Send message"
-                className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs transition hover:bg-[#2F353D] disabled:cursor-not-allowed disabled:opacity-40 active:scale-95 dark:bg-[#E6E8EC] dark:text-[#0F1115] dark:hover:bg-white"
+                className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-[#1A1D21] text-white shadow-xs transition hover:bg-[#2F353D] disabled:cursor-not-allowed disabled:opacity-40 active:scale-95 dark:border dark:border-white/12 dark:bg-[#222730] dark:text-[#ECEEF2] dark:hover:bg-[#2B313C]"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -566,7 +566,7 @@ export function SupportChatWidget() {
         aria-expanded={open}
         aria-label={open ? 'Close Calm Support AI' : 'Open Calm Support AI'}
         title={open ? 'Close assistant' : 'Ask CyberFirstAid assistant'}
-        className="group flex h-14 w-14 items-center justify-center rounded-full border border-black/10 bg-[#1A1D21] text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#2F353D] active:scale-95 dark:border-white/15 dark:bg-[#E6E8EC] dark:text-[#0F1115] dark:shadow-black/50 dark:hover:bg-white"
+        className="group flex h-14 w-14 items-center justify-center rounded-full border border-black/10 bg-[#1A1D21] text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#2F353D] active:scale-95 dark:border-white/14 dark:bg-[#1C2027] dark:text-[#ECEEF2] dark:shadow-black/60 dark:hover:bg-[#252A33]"
       >
         {open ? <X className="h-6 w-6" /> : <Bot className="h-7 w-7 transition group-hover:scale-105" />}
       </button>

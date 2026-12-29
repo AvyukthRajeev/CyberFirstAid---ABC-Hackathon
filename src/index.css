@@ -10,20 +10,29 @@
 :root {
   --cfa-bg: #f6f6f4;
   --cfa-surface: #ffffff;
+  --cfa-surface-2: #eeeeea;
   --cfa-border: #e5e5e0;
   --cfa-ink: #1a1d21;
   --cfa-muted: #5c636e;
   --cfa-accent: #4a6274;
 }
 
+/* Studio-grade neutral-cool obsidian dark tokens (hue ~220deg, low chroma, WCAG AA+) */
 html.dark,
 .dark {
-  --cfa-bg: #0f1115;
-  --cfa-surface: #171a20;
+  --cfa-bg: #0c0e11;
+  --cfa-surface: #15181d;
+  --cfa-surface-2: #1c2027;
+  --cfa-surface-3: #222730;
   --cfa-border: rgba(255, 255, 255, 0.08);
-  --cfa-ink: #e6e8ec;
-  --cfa-muted: #969da8;
-  --cfa-accent: #7f9bb2;
+  --cfa-border-strong: rgba(255, 255, 255, 0.14);
+  --cfa-ink: #eceef2;
+  --cfa-muted: #9ca3af;
+  --cfa-subtle: #6b7280;
+  --cfa-accent: #7a94a8;
+  --cfa-danger: #c26b63;
+  --cfa-warning: #c9a46e;
+  --cfa-safe: #6fa695;
 }
 
 @layer base {
@@ -53,44 +62,57 @@ html.dark,
   font-variant-numeric: tabular-nums;
 }
 
-/* Minimal calm radial vignette — no dot-grid or distracting color glow */
+/* Clean atmospheric vignette matching the active theme temperature */
 .cfa-backdrop {
   background-color: var(--cfa-bg);
   background-image: radial-gradient(
-    ellipse 75% 55% at 50% 0%,
-    rgba(74, 98, 116, 0.05),
+    ellipse 80% 55% at 50% 0%,
+    rgba(74, 98, 116, 0.045),
     transparent 72%
   );
 }
 
 .dark .cfa-backdrop {
   background-color: var(--cfa-bg);
-  background-image: radial-gradient(
-    ellipse 75% 55% at 50% 0%,
-    rgba(127, 155, 178, 0.08),
-    transparent 72%
-  );
+  background-image:
+    radial-gradient(ellipse 75% 48% at 50% -6%, rgba(122, 148, 168, 0.11), transparent 68%),
+    radial-gradient(ellipse 90% 60% at 50% 105%, rgba(20, 24, 32, 0.55), transparent 70%);
 }
 
-/* Crisp translucent glass panels across all pages so the 3D Radar stays visible through boxes */
+/* Crisp translucent glass panels across all pages so the 3D Radar stays sharp through boxes */
 .print-full :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/88, .bg-white\/85, .bg-white\/82, .bg-white\/80, .bg-white\/70, .bg-white\/66, .bg-white\/60, .bg-white\/58, .bg-slate-50):not(input):not(textarea):not(select):not(button) {
-  background-color: rgba(255, 255, 255, 0.30) !important;
+  background-color: rgba(255, 255, 255, 0.28) !important;
   backdrop-filter: blur(2px) !important;
   -webkit-backdrop-filter: blur(2px) !important;
 }
 
 .print-full :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/88, .bg-white\/85, .bg-white\/82, .bg-white\/80, .bg-white\/70, .bg-white\/66, .bg-white\/60, .bg-white\/58, .bg-slate-50):not(input):not(textarea):not(select):not(button):hover {
-  background-color: rgba(255, 255, 255, 0.44) !important;
+  background-color: rgba(255, 255, 255, 0.42) !important;
 }
 
+/* Dark mode elevation via white-alpha luminance stepping (no muddy dark-on-dark slabs) */
 .dark .print-full :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/88, .bg-white\/85, .bg-white\/82, .bg-white\/80, .bg-white\/70, .bg-white\/66, .bg-white\/60, .bg-white\/58, .bg-slate-50, [class*='bg-[#111827]'], [class*='bg-[#171A20]']):not(input):not(textarea):not(select):not(button) {
-  background-color: rgba(18, 22, 29, 0.34) !important;
+  background-color: rgba(255, 255, 255, 0.042) !important;
+  border-color: rgba(255, 255, 255, 0.085) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.7) !important;
   backdrop-filter: blur(2px) !important;
   -webkit-backdrop-filter: blur(2px) !important;
 }
 
 .dark .print-full :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/88, .bg-white\/85, .bg-white\/82, .bg-white\/80, .bg-white\/70, .bg-white\/66, .bg-white\/60, .bg-white\/58, .bg-slate-50, [class*='bg-[#111827]'], [class*='bg-[#171A20]']):not(input):not(textarea):not(select):not(button):hover {
-  background-color: rgba(24, 29, 38, 0.48) !important;
+  background-color: rgba(255, 255, 255, 0.072) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Harmonize harsh default dark Tailwind text/input glare inside sub-pages */
+.dark .print-full :is(input, textarea, select) {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--cfa-ink);
+}
+
+.dark .print-full :is(input, textarea, select):focus {
+  border-color: rgba(122, 148, 168, 0.65);
 }
 
 /* Ambient urgency halo behind Golden Hour timer */
@@ -100,7 +122,7 @@ html.dark,
     transform: scale(0.97);
   }
   50% {
-    opacity: 0.62;
+    opacity: 0.58;
     transform: scale(1.04);
   }
 }
@@ -146,9 +168,9 @@ html.dark,
 .dark .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(30, 34, 42, 0.75) 25%,
-    rgba(44, 50, 61, 0.85) 50%,
-    rgba(30, 34, 42, 0.75) 75%
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
   );
   background-size: 200% 100%;
 }
@@ -156,10 +178,10 @@ html.dark,
 /* Subtle quote focus pulse when clicking a flag in Scam X-Ray */
 @keyframes quote-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(158, 62, 57, 0);
+    box-shadow: 0 0 0 0 rgba(194, 107, 99, 0);
   }
   50% {
-    box-shadow: 0 0 0 3px rgba(158, 62, 57, 0.35);
+    box-shadow: 0 0 0 3px rgba(194, 107, 99, 0.35);
   }
 }
 
