@@ -17,7 +17,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 function getInitialTheme(): ThemeMode {
   const saved = readStorage<ThemeMode | null>(THEME_STORAGE_KEY, null);
   if (saved === 'light' || saved === 'dark') return saved;
-  return 'light';
+  return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
