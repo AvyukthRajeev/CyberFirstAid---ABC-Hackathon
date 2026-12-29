@@ -2,7 +2,6 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Clock, PhoneCall, ShieldPlus } from 'lucide-react';
 import SlideCommit from './SlideCommit';
-import { ChatWidget } from './ChatWidget';
 import { readStorage, STORAGE_KEYS } from '../utils/storage';
 import type { GoldenHourState } from '../types/incident';
 
@@ -136,7 +135,6 @@ export function AppShell({ children }: AppShellProps) {
           <p>Frontend MVP preview — data stays in your browser until backend connects.</p>
         </div>
       </footer>
-      <ChatWidget />
     </div>
   );
 }
