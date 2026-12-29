@@ -176,16 +176,18 @@ export default function BlastRadius() {
                   type="button"
                   onClick={() => toggleSelect(item.id)}
                   className={[
-                    'flex min-h-[68px] items-center gap-3 rounded-2xl border p-3.5 text-left transition active:scale-[0.98]',
+                    'flex min-h-[68px] items-center gap-3 rounded-2xl border p-3.5 text-left backdrop-blur-md transition active:scale-[0.98]',
                     selected
-                      ? 'border-slate-900 bg-slate-900 text-white shadow-sm dark:border-red-500 dark:bg-red-600'
-                      : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-[#111827] dark:text-white dark:hover:bg-white/5',
+                      ? 'border-teal-700 bg-teal-700/90 text-white shadow-sm dark:border-red-500/80 dark:bg-red-600/85'
+                      : 'border-slate-200/80 bg-white/45 text-slate-900 hover:border-teal-500/50 hover:bg-white/65 dark:border-[#30485A]/80 dark:bg-[#1B3041]/40 dark:text-white dark:hover:border-[#43D9C3]/55 dark:hover:bg-[#174C4D]/45',
                   ].join(' ')}
                 >
                   <div
                     className={[
                       'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
-                      selected ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700',
+                      selected
+                        ? 'bg-white/15 text-white'
+                        : 'bg-slate-100/80 text-slate-700 dark:bg-white/10 dark:text-slate-200',
                     ].join(' ')}
                   >
                     <Icon className="h-5 w-5" />
@@ -271,7 +273,7 @@ export default function BlastRadius() {
                             ? 'border-teal-200 bg-teal-50/70'
                             : item.urgent
                             ? 'border-red-200 bg-red-50/30 hover:bg-red-50/60'
-                            : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100',
+                            : 'border-slate-200/80 bg-white/40 hover:bg-white/60 dark:border-[#30485A]/70 dark:bg-[#1B3041]/35 dark:hover:bg-[#174C4D]/40',
                         ].join(' ')}
                       >
                         <span

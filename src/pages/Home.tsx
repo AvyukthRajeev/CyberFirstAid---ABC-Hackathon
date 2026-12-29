@@ -181,7 +181,7 @@ export default function Home() {
           <div className="mt-7 hidden flex-col items-start gap-3 sm:flex sm:flex-row sm:items-center lg:flex-col lg:items-stretch xl:flex-row xl:items-center">
             <a
               href="tel:1930"
-              className="inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl bg-[#1A1D21] px-6 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#2F353D] active:scale-[0.98] dark:border dark:border-[#C26B63]/45 dark:bg-[#8C3B36] dark:text-[#F5EAE9] dark:hover:bg-[#A04741]"
+              className="inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl bg-red-600 px-6 text-sm font-extrabold text-white shadow-sm transition hover:bg-red-700 active:scale-[0.98] dark:bg-red-600 dark:text-white dark:hover:bg-red-500"
             >
               <PhoneCall className="h-4 w-4" />
               <span>{t.lostMoneyFooter}</span>
@@ -313,15 +313,15 @@ export default function Home() {
               label="Slide to call 1930"
               doneLabel="Calling 1930…"
               errorLabel="Could not dial"
-              trackColor="#9E3E39"
+              trackColor="#dc2626"
               handleColor="#ffffff"
-              successColor="#3A6B5C"
-              dangerColor="#7A2D29"
+              successColor="#15803d"
+              dangerColor="#991b1b"
               width={320}
               height={58}
               radius={29}
               holdMs={1800}
-              icon={<PhoneCall className="h-5 w-5 text-[#9E3E39]" strokeWidth={2.4} />}
+              icon={<PhoneCall className="h-5 w-5 text-red-600" strokeWidth={2.4} />}
               onConfirm={() => {
                 window.location.href = 'tel:1930';
               }}

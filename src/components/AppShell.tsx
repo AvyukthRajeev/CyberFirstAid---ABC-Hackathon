@@ -187,15 +187,15 @@ export function AppShell({ children }: AppShellProps) {
               label="Slide to call 1930"
               doneLabel="Calling 1930…"
               errorLabel="Could not dial"
-              trackColor="#9E3E39"
+              trackColor="#dc2626"
               handleColor="#ffffff"
-              successColor="#3A6B5C"
-              dangerColor="#7A2D29"
+              successColor="#15803d"
+              dangerColor="#991b1b"
               width={202}
               height={42}
               radius={21}
               holdMs={1800}
-              icon={<PhoneCall className="h-4 w-4 text-[#9E3E39]" strokeWidth={2.4} />}
+              icon={<PhoneCall className="h-4 w-4 text-red-600" strokeWidth={2.4} />}
               onConfirm={() => {
                 window.location.href = 'tel:1930';
               }}
