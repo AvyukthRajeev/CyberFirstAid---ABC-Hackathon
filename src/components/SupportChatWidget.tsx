@@ -1,9 +1,9 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Bot,
   HeartHandshake,
   Loader2,
-  MessageCircleHeart,
   PhoneCall,
   RotateCcw,
   Send,
@@ -357,25 +357,16 @@ export function SupportChatWidget() {
         )}
       </AnimatePresence>
 
-      {/* Floating launcher pill */}
+      {/* Floating robot launcher */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? 'Close Calm Support AI' : 'Open Calm Support AI'}
-        className="group inline-flex h-13 items-center gap-2 rounded-full border border-teal-500/30 bg-teal-700 px-4 text-sm font-bold text-white shadow-lg shadow-teal-900/25 transition hover:-translate-y-0.5 hover:bg-teal-800 active:scale-95 dark:bg-teal-600 dark:shadow-black/50 dark:hover:bg-teal-500"
+        title={open ? 'Close assistant' : 'Ask CyberFirstAid assistant'}
+        className="group flex h-14 w-14 items-center justify-center rounded-full border border-teal-400/35 bg-teal-700 text-white shadow-lg shadow-teal-900/30 transition hover:-translate-y-0.5 hover:bg-teal-800 active:scale-95 dark:bg-teal-600 dark:shadow-black/50 dark:hover:bg-teal-500"
       >
-        {open ? (
-          <>
-            <X className="h-5 w-5" />
-            <span className="hidden sm:inline">Close</span>
-          </>
-        ) : (
-          <>
-            <MessageCircleHeart className="h-5 w-5" />
-            <span>Need help? Ask me</span>
-          </>
-        )}
+        {open ? <X className="h-6 w-6" /> : <Bot className="h-7 w-7 transition group-hover:scale-105" />}
       </button>
     </div>
   );
