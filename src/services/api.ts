@@ -14,7 +14,70 @@ import { analyzeScamInput } from '../utils/scamAnalyzer';
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const IS_BACKEND_CONNECTED = false;
+export const IS_BACKEND_CONNECTED = true;
+
+interface BackendScanResponse {
+  risk: 'high' | 'suspicious' | 'no_red_flags';
+  scam_type: string;
+  flags: { quote: string; why: string }[];
+  next_action: string;
+}
+
+function mapBackendScanToResult(
+  data: BackendScanResponse,
+  input: string,
+  inputType: 'message' | 'url' | 'screenshot'
+): ScamAnalysisResult {
+  const levelMap: Record<BackendScanResponse['risk'], 'high' | 'suspicious' | 'low'> = {
+    high: 'high',
+    suspicious: 'suspicious',
+    no_red_flags: 'low',
+  };
+  const scoreMap: Record<BackendScanResponse['risk'], number> = {
+    high: 88,
+    suspicious: 55,
+    no_red_flags: 12,
+  };
+  const defaultVerdictMap: Record<BackendScanResponse['risk'], string> = {
+    high: 'High Risk — Likely Scam',
+    suspicious: 'Suspicious — Proceed Carefully',
+    no_red_flags: 'No Red Flags Found — Still Verify',
+  };
+
+  const level = levelMap[data.risk] ?? 'suspicious';
+  const verdict = data.scam_type
+    ? `${level === 'high' ? 'High Risk' : level === 'suspicious' ? 'Suspicious' : 'Low Risk'} — ${data.scam_type}`
+    : defaultVerdictMap[data.risk] ?? 'Suspicious — Proceed Carefully';
+
+  const mappedFlags =
+    data.flags.length > 0
+      ? data.flags.map((f) => ({
+          label: f.quote,
+          detail: f.why,
+          severity: (data.risk === 'high' ? 'critical' : 'warn') as 'critical' | 'warn',
+        }))
+      : [
+          {
+            label: 'No obvious scam patterns found',
+            detail: 'Still verify directly using an official app or number before acting.',
+            severity: 'safe' as const,
+          },
+        ];
+
+  return {
+    id: `scan-${Date.now()}`,
+    createdAt: Date.now(),
+    inputType,
+    snippet: input.trim().slice(0, 140),
+    score: scoreMap[data.risk] ?? 55,
+    level,
+    verdict,
+    summary: data.next_action,
+    flags: mappedFlags,
+    nextSteps: [data.next_action],
+    source: inputType === 'screenshot' ? 'demo-ocr' : 'ai-scan',
+  };
+}
 
 export async function parseSmsMessage(rawSms: string): Promise<ParsedSmsResult> {
   await delay(550);
@@ -37,8 +100,23 @@ export async function runScamXRay(
   input: string,
   inputType: 'message' | 'url' | 'screenshot'
 ): Promise<ScamAnalysisResult> {
-  await delay(950);
-  return analyzeScamInput(input, inputType);
+  const trimmed = input.trim().slice(0, 3000);
+  try {
+    const res = await fetch('/api/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: trimmed }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as BackendScanResponse;
+      if (data && typeof data.risk === 'string' && Array.isArray(data.flags)) {
+        return mapBackendScanToResult(data, trimmed, inputType);
+      }
+    }
+  } catch {
+    // Fall back to local heuristic analysis if /api/scan is unreachable (e.g. plain Vite dev server)
+  }
+  return analyzeScamInput(trimmed, inputType);
 }
 
 export async function submitGoldenHourCaseDraft(

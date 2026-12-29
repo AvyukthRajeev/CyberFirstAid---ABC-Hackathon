@@ -74,7 +74,7 @@ export interface ScamAnalysisResult {
   summary: string;
   flags: ScamFlag[];
   nextSteps: string[];
-  source: 'local-heuristic' | 'demo-ocr';
+  source: 'local-heuristic' | 'demo-ocr' | 'ai-scan';
 }
 
 export type TriageAnswer = 'yes' | 'no' | 'unsure';
