@@ -69,13 +69,15 @@ export interface ScamAnalysisResult {
   createdAt: number;
   inputType: 'message' | 'url' | 'screenshot';
   snippet: string;
+  analyzedText: string;
+  scamType?: string;
   score: number;
   level: RiskLevel;
   verdict: string;
   summary: string;
   flags: ScamFlag[];
   nextSteps: string[];
-  source: 'local-heuristic' | 'demo-ocr' | 'ai-scan';
+  source: 'sample-fallback' | 'demo-ocr' | 'ai-scan';
 }
 
 export type TriageAnswer = 'yes' | 'no' | 'unsure';

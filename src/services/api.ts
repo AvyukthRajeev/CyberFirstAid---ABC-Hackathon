@@ -39,15 +39,15 @@ function mapBackendScanToResult(
     no_red_flags: 12,
   };
   const defaultVerdictMap: Record<BackendScanResponse['risk'], string> = {
-    high: 'High Risk — Likely Scam',
-    suspicious: 'Suspicious — Proceed Carefully',
-    no_red_flags: 'No Red Flags Found — Still Verify',
+    high: 'High',
+    suspicious: 'Medium',
+    no_red_flags: 'No known red flags',
   };
 
   const level = levelMap[data.risk] ?? 'suspicious';
   const verdict = data.scam_type
-    ? `${level === 'high' ? 'High Risk' : level === 'suspicious' ? 'Suspicious' : 'Low Risk'} — ${data.scam_type}`
-    : defaultVerdictMap[data.risk] ?? 'Suspicious — Proceed Carefully';
+    ? `${level === 'high' ? 'High' : level === 'suspicious' ? 'Medium' : 'No known red flags'} — ${data.scam_type}`
+    : defaultVerdictMap[data.risk] ?? 'Medium';
 
   const mappedFlags =
     data.flags.length > 0
@@ -58,7 +58,7 @@ function mapBackendScanToResult(
         }))
       : [
           {
-            label: 'No obvious scam patterns found',
+            label: 'No known red flags in this text',
             detail: 'Still verify directly using an official app or number before acting.',
             severity: 'safe' as const,
           },
@@ -69,6 +69,8 @@ function mapBackendScanToResult(
     createdAt: Date.now(),
     inputType,
     snippet: input.trim().slice(0, 140),
+    analyzedText: input.trim(),
+    scamType: data.scam_type || undefined,
     score: scoreMap[data.risk] ?? 55,
     level,
     verdict,
@@ -116,7 +118,12 @@ export async function runScamXRay(
   } catch {
     // Fall back to local heuristic analysis if /api/scan is unreachable (e.g. plain Vite dev server)
   }
-  return analyzeScamInput(trimmed, inputType);
+  const fallback = analyzeScamInput(trimmed, inputType);
+  return {
+    ...fallback,
+    analyzedText: trimmed,
+    source: 'sample-fallback',
+  };
 }
 
 export async function submitGoldenHourCaseDraft(

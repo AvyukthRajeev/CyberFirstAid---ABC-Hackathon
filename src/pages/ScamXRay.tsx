@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Clock,
+  Info,
   Loader2,
   Lock,
   ScanSearch,
@@ -14,13 +15,79 @@ import { PageHeader } from '../components/PageHeader';
 import { LoadingCard } from '../components/LoadingCard';
 import { SAMPLE_SCAM_MESSAGES } from '../data/samples';
 import { runScamXRay } from '../services/api';
-import type { ScamAnalysisResult } from '../types/incident';
+import type { ScamAnalysisResult, ScamFlag } from '../types/incident';
 import { readStorage, STORAGE_KEYS, writeStorage } from '../utils/storage';
 
+const MAX_MESSAGE_CHARS = 3000;
+
+function getRiskLabel(level: ScamAnalysisResult['level']): string {
+  if (level === 'high') return 'High';
+  if (level === 'suspicious') return 'Medium';
+  return 'No known red flags';
+}
+
 function getRiskBadgeText(level: ScamAnalysisResult['level']): string {
-  if (level === 'high') return 'High risk: do not click, reply or pay.';
-  if (level === 'suspicious') return 'Medium risk: check before you act.';
-  return 'Low risk: no obvious warning signs. Still verify.';
+  if (level === 'high') return 'High: do not click, reply or pay.';
+  if (level === 'suspicious') return 'Medium: check before you act.';
+  return 'No known red flags: still verify before acting.';
+}
+
+function renderHighlightedMessage(text: string, flags: ScamFlag[]): ReactNode {
+  if (!text) return null;
+
+  const ranges: { start: number; end: number; severity: ScamFlag['severity'] }[] = [];
+  const lowerText = text.toLowerCase();
+
+  for (const flag of flags) {
+    if (flag.severity === 'safe') continue;
+    const quote = flag.label?.trim();
+    if (!quote || quote.length < 2) continue;
+
+    // Try exact (case-insensitive) match first; masked quotes like [PHONE]/[OTP] won't match and are safely skipped
+    const idx = lowerText.indexOf(quote.toLowerCase());
+    if (idx !== -1) {
+      const end = idx + quote.length;
+      const overlaps = ranges.some((r) => idx < r.end && end > r.start);
+      if (!overlaps) {
+        ranges.push({ start: idx, end, severity: flag.severity });
+      }
+    }
+  }
+
+  if (ranges.length === 0) {
+    return <span>{text}</span>;
+  }
+
+  ranges.sort((a, b) => a.start - b.start);
+
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+
+  for (const r of ranges) {
+    if (r.start > cursor) {
+      nodes.push(<Fragment key={`t-${cursor}`}>{text.slice(cursor, r.start)}</Fragment>);
+    }
+    nodes.push(
+      <mark
+        key={`m-${r.start}`}
+        className={[
+          'rounded px-1 py-0.5 font-semibold',
+          r.severity === 'critical'
+            ? 'bg-red-200/90 text-red-950'
+            : 'bg-amber-200/90 text-amber-950',
+        ].join(' ')}
+      >
+        {text.slice(r.start, r.end)}
+      </mark>
+    );
+    cursor = r.end;
+  }
+
+  if (cursor < text.length) {
+    nodes.push(<Fragment key={`t-${cursor}`}>{text.slice(cursor)}</Fragment>);
+  }
+
+  return nodes;
 }
 
 export default function ScamXRay() {
@@ -40,6 +107,10 @@ export default function ScamXRay() {
     const trimmed = textInput.trim();
     if (!trimmed) {
       setErrorMsg('Paste a message first.');
+      return;
+    }
+    if (trimmed.length > MAX_MESSAGE_CHARS) {
+      setErrorMsg(`Message cannot exceed ${MAX_MESSAGE_CHARS} characters.`);
       return;
     }
 
@@ -77,7 +148,7 @@ export default function ScamXRay() {
                   key={sample.label}
                   type="button"
                   onClick={() => {
-                    setTextInput(sample.content);
+                    setTextInput(sample.content.slice(0, MAX_MESSAGE_CHARS));
                     setErrorMsg(null);
                   }}
                   className={[
@@ -94,6 +165,7 @@ export default function ScamXRay() {
 
             <textarea
               value={textInput}
+              maxLength={MAX_MESSAGE_CHARS}
               onChange={(e) => {
                 setTextInput(e.target.value);
                 if (errorMsg) setErrorMsg(null);
@@ -102,6 +174,13 @@ export default function ScamXRay() {
               placeholder="Paste the suspicious SMS or email"
               className="mt-3 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
             />
+
+            <div className="mt-1.5 flex items-center justify-between text-[11px] font-medium text-slate-400">
+              <span>Max {MAX_MESSAGE_CHARS.toLocaleString()} characters</span>
+              <span className="font-mono tabular-nums">
+                {textInput.length} / {MAX_MESSAGE_CHARS}
+              </span>
+            </div>
 
             <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11.5px] leading-snug text-slate-600">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
@@ -123,7 +202,7 @@ export default function ScamXRay() {
               type="button"
               disabled={isAnalyzing}
               onClick={handleAnalyze}
-              className="mt-3.5 flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 text-base font-extrabold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60 active:scale-[0.98]"
+              className="mt-3.5 flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 text-base font-extrabold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]"
             >
               {isAnalyzing ? (
                 <>
@@ -176,11 +255,7 @@ export default function ScamXRay() {
                             : 'bg-teal-100 text-teal-800',
                         ].join(' ')}
                       >
-                        {item.level === 'high'
-                          ? 'High'
-                          : item.level === 'suspicious'
-                          ? 'Medium'
-                          : 'Low'}
+                        {getRiskLabel(item.level)}
                       </span>
                     </button>
                   </li>
@@ -211,6 +286,19 @@ export default function ScamXRay() {
                   : 'border-teal-300',
               ].join(' ')}
             >
+              {/* Clear Sample result banner when /api/scan failed or is unavailable */}
+              {result.source !== 'ai-scan' && (
+                <div className="mb-3 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-950">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                  <div>
+                    <span className="font-extrabold uppercase tracking-wide">Sample result</span>
+                    <span className="ml-1.5">
+                      — live AI scan is unavailable right now. Showing local pattern check instead.
+                    </span>
+                  </div>
+                </div>
+              )}
+
               {/* Risk badge */}
               <div
                 className={[
@@ -236,11 +324,23 @@ export default function ScamXRay() {
                 <span>{result.verdict}</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
                   <Sparkles className="h-3 w-3" />
-                  {result.source === 'ai-scan' ? 'Gemini AI scan' : 'Local check fallback'}
+                  {result.source === 'ai-scan' ? 'Gemini AI scan' : 'Sample result'}
                 </span>
               </div>
 
-              {/* Findings table/cards */}
+              {/* Inline highlighted message */}
+              {result.analyzedText && (
+                <div className="mt-4">
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    Highlighted message
+                  </h2>
+                  <div className="mt-1.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-[13px] leading-relaxed text-slate-800 break-words">
+                    {renderHighlightedMessage(result.analyzedText, result.flags)}
+                  </div>
+                </div>
+              )}
+
+              {/* Findings list */}
               <div className="mt-4">
                 <h2 className="text-sm font-bold text-slate-900">Why this looks suspicious</h2>
                 <ul className="mt-2 space-y-2">
@@ -331,11 +431,7 @@ export default function ScamXRay() {
                             : 'bg-teal-100 text-teal-800',
                         ].join(' ')}
                       >
-                        {item.level === 'high'
-                          ? 'High'
-                          : item.level === 'suspicious'
-                          ? 'Medium'
-                          : 'Low'}
+                        {getRiskLabel(item.level)}
                       </span>
                     </button>
                   </li>

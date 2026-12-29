@@ -112,7 +112,7 @@ export function analyzeScamInput(
 
   if (flags.length === 0) {
     flags.push({
-      label: 'No obvious scam patterns found',
+      label: 'No known red flags found',
       detail: 'Still verify directly using an official app or number printed on your card before sending money.',
       severity: 'safe',
     });
@@ -121,7 +121,7 @@ export function analyzeScamInput(
   const score = Math.max(4, Math.min(99, rawScore === 0 ? 12 : rawScore));
 
   let level: RiskLevel = 'low';
-  let verdict = 'Low Risk — Still Verify';
+  let verdict = 'No known red flags';
   let summary = 'No major scam signatures showed up in our local check. Stay cautious with unexpected requests.';
   let nextSteps = [
     'Confirm the sender directly through your official bank app or statement.',
@@ -155,12 +155,13 @@ export function analyzeScamInput(
     createdAt: Date.now(),
     inputType,
     snippet: text.slice(0, 140),
+    analyzedText: text,
     score,
     level,
     verdict,
     summary,
     flags,
     nextSteps,
-    source: inputType === 'screenshot' ? 'demo-ocr' : 'local-heuristic',
+    source: inputType === 'screenshot' ? 'demo-ocr' : 'sample-fallback',
   };
 }
