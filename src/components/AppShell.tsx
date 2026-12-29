@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Clock, PhoneCall, ShieldPlus } from 'lucide-react';
+import SlideCommit from './SlideCommit';
 import { readStorage, STORAGE_KEYS } from '../utils/storage';
 import type { GoldenHourState } from '../types/incident';
 
@@ -86,13 +87,25 @@ export function AppShell({ children }: AppShellProps) {
             })}
           </div>
 
-          <a
-            href="tel:1930"
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-red-600 px-4 text-xs font-extrabold text-white shadow-xs transition hover:bg-red-700 active:scale-[0.98]"
-          >
-            <PhoneCall className="h-3.5 w-3.5" />
-            <span>Call 1930</span>
-          </a>
+          <div className="shrink-0">
+            <SlideCommit
+              label="Slide to call 1930"
+              doneLabel="Calling 1930…"
+              errorLabel="Could not dial"
+              trackColor="#dc2626"
+              handleColor="#ffffff"
+              successColor="#15803d"
+              dangerColor="#991b1b"
+              width={208}
+              height={44}
+              radius={22}
+              holdMs={1800}
+              icon={<PhoneCall className="h-4 w-4 text-red-600" strokeWidth={2.4} />}
+              onConfirm={() => {
+                window.location.href = 'tel:1930';
+              }}
+            />
+          </div>
         </div>
       </nav>
 
