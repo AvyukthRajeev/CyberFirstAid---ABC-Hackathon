@@ -64,7 +64,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Interactive 3D Radar background layer */}
       <div className="radar-backdrop" aria-hidden="true">
         <RadarBg
-          color={isDark ? '#A855F7' : '#111827'}
+          color={isDark ? '#A855F7' : '#22C55E'}
           backgroundColor="transparent"
           mode="sweep"
           speed={0.48}
