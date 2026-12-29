@@ -76,14 +76,14 @@ const WELCOME_MESSAGE: DisplayMessage = {
   id: 'welcome',
   role: 'assistant',
   content:
-    "You’re safe here, and you don’t have to figure this out alone. Take a slow breath — ask me any doubt and I’ll walk you through it calmly, one step at a time.",
+    "Take a slow breath — you don't have to figure this out alone. Tell me what happened and I'll guide you step by step.",
 };
 
 const QUICK_DOUBTS = [
   'Will I get my money back?',
-  'What if 60 minutes passed?',
+  'Is it too late after 1 hour?',
   'I shared my OTP — what now?',
-  'How do I file on cybercrime.gov.in?',
+  'How do I report online?',
 ];
 
 function buildGentleFallback(question: string): string {
@@ -341,7 +341,7 @@ export function SupportChatWidget() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onClick={(e) => e.currentTarget.focus()}
-                placeholder="Ask any doubt softly…"
+                placeholder="Ask what to do next…"
                 className="min-h-[44px] min-w-0 flex-1 appearance-none rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 caret-teal-700 placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none dark:border-white/20 dark:bg-white/10 dark:text-white dark:caret-teal-300 dark:placeholder:text-slate-400 dark:focus:border-teal-400"
               />
               <button

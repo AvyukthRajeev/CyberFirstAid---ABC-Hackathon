@@ -225,7 +225,7 @@ export function AppShell({ children }: AppShellProps) {
               cybercrime.gov.in
             </a>
           </p>
-          <p>Data stays on your device · Real SHA-256 evidence hashing</p>
+          <p>Private on-device tools · Official help: 1930</p>
         </div>
       </footer>
       {/* Floating calm AI support chat */}

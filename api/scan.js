@@ -50,8 +50,8 @@ const SYSTEM_INSTRUCTION = [
   '- "no_red_flags": no obvious warning signs in the text (never state that a message is definitely safe).',
   'Output rules:',
   '- scam_type: short category label such as "KYC phishing", "OTP fraud", "UPI scam", "Job scam", or "" when risk is "no_red_flags".',
-  '- flags: array of warning signs found in the message. Each "quote" MUST be copied character-for-character verbatim from inside the boundary markers (including exact casing, punctuation, and any [PHONE]/[OTP]/[CARD]/[ACCOUNT] placeholders inside the quoted span). Never paraphrase or alter a quote. Each "why" must be one short sentence in simple English. Return [] if there are no warning signs.',
-  '- next_action: one short, calm, practical sentence telling the user what to do next. Never claim a message is definitely safe, and never claim money is lost after 60 minutes.',
+  '- flags: array of warning signs found in the message. Each "quote" MUST be copied character-for-character verbatim from inside the boundary markers (including exact casing, punctuation, and any [PHONE]/[OTP]/[CARD]/[ACCOUNT] placeholders inside the quoted span). Never paraphrase or alter a quote. Each "why" must be one short, clear sentence in everyday English (no technical jargon). Return [] if there are no warning signs.',
+  '- next_action: one short, calm, plain-English sentence telling the user the exact next step. Never claim a message is definitely safe, and never claim money is lost after 60 minutes.',
 ].join('\n');
 
 const RESPONSE_SCHEMA = {

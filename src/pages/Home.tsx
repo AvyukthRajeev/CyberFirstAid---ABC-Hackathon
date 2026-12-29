@@ -24,18 +24,18 @@ import { LANG_OPTIONS, useLanguage } from '../context/LanguageContext';
 const REASSURANCE_ITEMS = [
   {
     icon: Clock,
-    title: 'First-hour action matters',
-    detail: 'Structured 60-minute timer, SMS auto-fill, bank fraud lines, and On-Call reading mode.',
+    title: 'Act fast in the first hour',
+    detail: '60-minute guide, SMS auto-fill, bank fraud numbers, and a clear script for your 1930 call.',
   },
   {
     icon: ShieldCheck,
-    title: 'Calm & high-contrast',
-    detail: 'Command Center dark mode + mobile-first large controls built for stressful moments.',
+    title: 'Calm & easy to read',
+    detail: 'High-contrast screen with large, clear buttons built for stressful moments.',
   },
   {
     icon: CheckCircle2,
-    title: 'Real SHA-256 proof hash',
-    detail: 'Evidence screenshots get a tamper-evident fingerprint computed directly on your device.',
+    title: 'Proof that stays untouched',
+    detail: 'Screenshots get a digital fingerprint on your device so your evidence cannot be altered.',
   },
 ];
 
@@ -133,7 +133,7 @@ export default function Home() {
           <div className="hidden md:block">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 shadow-xs dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
               <Lock className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-              <span>Free · Offline-ready · Data stays on device</span>
+              <span>Free · Private tools · 24×7 India</span>
             </span>
             <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white lg:text-[46px] lg:leading-[1.06]">
               CyberFirstAid
@@ -145,8 +145,8 @@ export default function Home() {
           </p>
 
           <p className="mt-3 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-600 shadow-xs dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-            “We do not replace 1930 or cybercrime.gov.in. We get the victim’s case to them faster
-            and more accurately, protect the evidence, and handle lockdown and follow-up.”
+            Official help is always 1930 and cybercrime.gov.in. We help you report faster, save
+            proof, and lock down your accounts.
           </p>
 
           {/* Tactile SOS / Panic Button with physical push-down + ripple animation */}
